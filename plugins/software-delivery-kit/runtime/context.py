@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import time
 from functools import lru_cache
 from contextlib import closing
@@ -34,13 +35,15 @@ TOOLS = {
     }),
     "get_rules": ("Resolve required rules for a role and operation.", {"role": string(), "operation": string()}),
     "get_skill": ("Retrieve a specific procedure by ID.", {"skill_id": string()}),
-    "search_knowledge": ("Find matching passages in the approved context corpus.", {"query": string(500)}),
+    "search_knowledge": ("Find approved passages. Use adaptive for literal lookups, full for context.", {
+        "query": string(500), "detail": {"type": "string", "enum": ["adaptive", "full"], "maxLength": 8}}),
     "get_dependencies": ("Resolve explicit dependencies by document ID.", {"id": string()}),
     "get_changes_since": ("Compare a saved slice checkpoint with current local assignments.", {"checkpoint": string()}),
     "get_evidence": ("Read verification references for one local scope.", {"scope": string()}),
     "get_index_health": ("Check local context freshness and schema.", {}),
 }
-OPTIONAL = {"get_context": {"budget", "operation", "scope", "retained", "recipient", "live_receipt", "delivery", "retrieval"}}
+OPTIONAL = {"get_context": {"budget", "operation", "scope", "retained", "recipient", "live_receipt", "delivery", "retrieval"},
+            "search_knowledge": {"detail"}}
 MANAGED_SKILLS = (
     "department-delegation", "normal-work", "swarm", "markdown-kanban", "optimization-coordinator",
     "project-administration", "project-knowledge", "slice-operations", "teamstaq-update", "verification-evidence",
@@ -349,6 +352,40 @@ def verify_mode_sources(db, root, features):
                          "Read the governing Markdown and reconcile local edits before mode filtering.")
 
 
+HIT_MARKER = "\x1f"
+
+
+def _excerpt(marked, passage):
+    """Keep a contiguous citation covering all FTS hits and their Markdown blocks."""
+    text = passage["text"]
+    if len(text) < 300 or any(token in text for token in (HIT_MARKER, "```", "~~~", "\x00")):
+        return passage
+    lines = text.split("\n")
+    hits = [i for i, line in enumerate(marked.split("\n")) if HIT_MARKER in line]
+    if not hits or lines[hits[0]].startswith("#") or marked.replace(HIT_MARKER, "") != text:
+        return passage
+    first, last = hits[0], hits[-1]
+    while first and lines[first - 1].strip() and not lines[first].startswith(("- ", "* ")):
+        first -= 1
+    while last + 1 < len(lines) and lines[last + 1].strip() and not lines[last + 1].startswith(("- ", "* ")):
+        last += 1
+    body = "\n".join(lines[first:last + 1])
+    heading = lines[0] if first and lines[0].startswith("#") else ""
+    outside = "\n".join(lines[:first] + lines[last + 1:])
+    if (len(outside) < len(heading) + 160 or
+            any(line.rstrip().endswith(":") for line in outside.splitlines()) or
+            re.search(r"\b(?:except\w*|unless|however|override\w*|never|not|cannot|must|only|instead|"
+                      r"warning|caveat|deprecated|supersed\w*|provisional|revisit|requires?|forbidden|"
+                      r"disabled|excluded|obsolete|without permission|do not)\b",
+                      outside, re.I)):
+        return passage
+    result = dict(passage, text=body, start_line=passage["start_line"] + first,
+                  end_line=passage["start_line"] + last, excerpt=True)
+    if heading:
+        result["heading"] = heading
+    return result
+
+
 def query(root, name, args, *, readonly=True, model_dir=None, session=None):
     features = preferences.enabled_features(root)
     if args.get("retrieval") == "keyword":
@@ -385,9 +422,17 @@ def query(root, name, args, *, readonly=True, model_dir=None, session=None):
         if name == "get_dependencies":
             return compiler.dependencies(db, args["id"], features)
         if name == "search_knowledge":
+            detail = args.get("detail", "full")
+            if detail not in ("adaptive", "full"):
+                raise ValueError("Use adaptive or full detail.")
             index = compiler.Index(db, features=features)
+            marker = HIT_MARKER if detail == "adaptive" else None
+            if marker:
+                protected = store.governed_paths(db)
+                protected.update(row[0] for row in db.execute(
+                    "SELECT path FROM documents WHERE id IN (SELECT document_id FROM decisions)"))
             results = []
-            for key in store.search(db, args["query"], limit=8):
+            for key, marked in store.ranked_hits(db, args["query"], limit=8, marker=marker):
                 chunk = db.execute("SELECT * FROM chunks WHERE id=?", (key,)).fetchone()
                 doc = chunk["document_id"]
                 if doc not in index.documents:
@@ -397,6 +442,8 @@ def query(root, name, args, *, readonly=True, model_dir=None, session=None):
                 passage = index.passage(chunk, False)
                 passage.pop("mandatory")
                 passage["revision"] = index.documents[doc]["hash"]
+                if marked and passage["path"] not in protected and doc not in index.summaries:
+                    passage = _excerpt(marked, passage)
                 if passage not in results:
                     results.append(passage)
             return results

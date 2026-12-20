@@ -199,7 +199,7 @@ The server advertises `status`, `packet`, literal local `search`, and the follow
 | `get_context` | `task`, `role`, optional `budget`, `operation`, `scope` |
 | `get_rules` | `role`, `operation` |
 | `get_skill` | `skill_id` |
-| `search_knowledge` | `query` |
+| `search_knowledge` | `query`, optional `detail` (full by default, adaptive for literal lookups) |
 | `get_dependencies` | `id` |
 | `get_changes_since` | `checkpoint` |
 | `get_evidence` | `scope` |

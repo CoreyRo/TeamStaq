@@ -135,3 +135,21 @@ TeamStaq supplied **277 tokens instead of 551** across four benchmark tasks. The
 Run `python -B scripts/benchmark_context.py --tokens` with `tiktoken` installed. The baseline loads all standing rules and the routed procedure on each request. The keyword filter was tuned on these four tasks. Both columns count passage text using `o200k_base` and exclude metadata, generated replies and other session context.
 
 [See the benchmark method, limitations and optional semantic search results](CONTEXT.md#measurements-from-the-workflow-upgrade).
+
+## Adaptive knowledge lookup
+
+For verified facts, reuse existing context. For a known file and term, start with a narrow literal search. When searching across indexed files, the [knowledge skill](KNOWLEDGE.md) recommends adaptive excerpts for specific lookups and full passages for broader questions. The default API response remains full. Mandatory instruction retrieval is unchanged.
+
+| Search workload | Full passages | Adaptive excerpts | Difference |
+| --- | ---: | ---: | ---: |
+| Five targeted questions | 5,726 | 5,473 | 253 fewer (4.4%) |
+| Two broad questions | 2,478 | 2,486 | 8 more |
+| Two ambiguous questions | 3,632 | 3,567 | 65 fewer |
+| Four exception and negation checks | 5,688 | 5,668 | 20 fewer |
+| One absent term | 18 | 22 | 4 more |
+| All 14 with adaptive requested every time | 17,542 | 17,216 | 326 fewer (1.9%) |
+| All 14 with adaptive requested only for targeted questions | 17,542 | 17,289 | 253 fewer (1.4%) |
+
+Both methods retrieved 19 of 20 expected facts on the first attempt. Both missed the same publication recovery fact. One narrower follow-up per method brought coverage to 20/20. All citations matched source lines and revisions. Neither returned hits for the absent term.
+
+Run `python -B scripts/benchmark_lookup.py` with `tiktoken` and `o200k_base`. The [fixture](scripts/benchmark_lookup.py) counts compact JSON tool requests and results, including retries, across six synthetic Markdown files. The evaluator knows the expected facts and can detect a missing answer. Real users may miss gaps or need additional reads. Counts exclude tool definitions, host framing, model reasoning and responses. These are retrieval measurements, not end-to-end savings or a comparison with ripgrep.

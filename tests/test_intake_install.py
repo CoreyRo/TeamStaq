@@ -45,6 +45,25 @@ class IntakeInstallationTests(unittest.TestCase):
         )
         self.assertTrue(result.stdout, result.stderr)
         self.assertIs(json.loads(result.stdout)["ready"], False)
+        kit = [sys.executable, "-B", ".delivery-kit/runtime/kit.py"]
+        def run(*args, stdin=None):
+            return json.loads(subprocess.run([*kit, *args], cwd=target, env=env, check=True,
+                              capture_output=True, text=True, input=stdin, timeout=30).stdout)
+
+        (target / "notes.md").write_text("# Routes\n\n" + "Other details. " * 30 +
+                                         "\n\nJuniper42 has a bridge.\n", encoding="utf8")
+        run("context", "sync", "notes.md")
+        search = ("context", "search-knowledge", "--query", "Juniper42")
+        self.assertEqual(run(*search), run(*search, "--detail", "full"))
+        excerpt, = run(*search, "--detail", "adaptive")
+        self.assertEqual(excerpt["text"], "Juniper42 has a bridge.")
+        self.assertTrue(excerpt["excerpt"])
+        request = {"jsonrpc": "2.0", "method": "tools/call", "id": 1,
+                   "params": {"name": "search_knowledge",
+                              "arguments": {"query": "Juniper42", "detail": "adaptive"}}}
+        response = run("mcp", "--root", str(target), stdin=json.dumps(request) + "\n")
+        self.assertFalse(response["result"]["isError"])
+        self.assertEqual(json.loads(response["result"]["content"][0]["text"]), [excerpt])
 
     def test_fresh_install_and_upgrade_preserve_project_instructions(self):
         fresh = self.root / "fresh"
