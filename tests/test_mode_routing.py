@@ -153,6 +153,8 @@ class ModeRoutingTests(unittest.TestCase):
         self.cli("task", "smoke", "T", "pass", "--evidence", "x", error="disabled")
         self.cli("knowledge", "status", error="disabled")
         self.assertEqual(self.cli("context", "get-index-health")["status"], "missing")
+        self.assertEqual(kit._tool_call(self.root, {"name": "get_index_health", "arguments": {}}),
+                         {"status": "disabled"})
         names = {row["name"] for row in kit._tool_catalog(self.root)}
         self.assertIn("get_rules", names)
         self.assertNotIn("search_knowledge", names)

@@ -388,8 +388,6 @@ def _excerpt(marked, passage):
 
 def query(root, name, args, *, readonly=True, model_dir=None, session=None):
     features = preferences.enabled_features(root)
-    if name == "get_index_health" and "context" not in features:
-        return {"status": "disabled"}
     if args.get("retrieval") == "keyword":
         model_dir = None
     if not {"knowledge", "context"} <= features:

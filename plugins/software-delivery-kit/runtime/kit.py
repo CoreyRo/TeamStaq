@@ -96,6 +96,8 @@ def _tool_call(root, params, session=None):
         if not isinstance(value, str) or not value.strip() or len(value) > specification["maxLength"]:
             raise ValueError(f"Invalid argument: {key}.")
     if name in operational.TOOLS:
+        if name == "get_index_health" and "context" not in enabled_features(root):
+            return {"status": "disabled"}
         return operational.query(root, name, args, model_dir=os.environ.get("TEAMSTAQ_MODEL_DIR"), session=session)
     if name == "search":
         knowledge = importlib.import_module("knowledge")
