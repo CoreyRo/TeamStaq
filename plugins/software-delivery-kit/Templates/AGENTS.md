@@ -11,11 +11,11 @@ Replace bracketed placeholders and remove this instruction after adapting the fi
 
 ## Authorization and work
 
-- Follow the project-administration skill for TeamStaq setup, updates, optimization and Coordinator continuity. Preserve existing roles, domain rules and holds.
+- Follow the project-administration skill for TeamStaq setup, updates, optimization and Coordinator continuity. Preserve active work, domain rules and holds.
 - Track only work the owner explicitly requests. Record incidental findings in the handoff for an owner decision.
 - Read the saved workflow mode before routing. Full Studio manages all stages. Orchestrator takes owner-ready work, coordinates developers and returns smoke evidence to the owner. Custom delegates only enabled features. Preserve owner approvals and mandatory checks.
 - Plan slices only with planning enabled and manage cards only with Kanban enabled. Confirm scope, acceptance, owner, and dependencies. Preserve uncommitted and unsaved work.
-- Use a single owner for overlapping write scope. With orchestration enabled, one primary Coordinator assigns independent work directly to on-demand specialists. Workers never delegate. Follow department-delegation for one shared pool, excluding the Coordinator. Start in Normal Work with up to 10 concurrent specialists. Explicitly requested Swarm allows up to 30 until the assignment ends. Respect lower host limits. Give each worker an acceptance check and a handoff target.
+- Use a single owner for overlapping write scope. With orchestration enabled, one Coordinator chat assigns independent work directly to temporary subagents. Subagents never delegate. Start in Normal Work with up to 10 concurrent subagents total, excluding the Coordinator. Explicitly requested Swarm allows up to 30 until the assignment ends. Respect lower host limits. Give each worker an acceptance check and a handoff target.
 - Follow [review rules]. Merge, publish, or release only under [approval rules].
 
 ## Verification

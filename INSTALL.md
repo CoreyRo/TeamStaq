@@ -53,11 +53,11 @@ Custom accepts a comma-separated list or `none`. Omitted responsibilities stay w
 | Feature | TeamStaq responsibility |
 | --- | --- |
 | `planning` | Break goals into milestones and slices |
-| `pm` | Coordinate intake and status updates |
+| `pm` | Coordinate intake and status updates without testing |
 | `kanban` | Maintain the selected board |
-| `orchestration` | Delegate work and manage ownership |
+| `orchestration` | Assign temporary subagents directly from the Coordinator chat and manage ownership |
 | `smoke` | Run focused developer checks |
-| `qa` | Verify uncovered cases and coordinate regression |
+| `qa` | Independently verify uncovered cases and coordinate regression |
 | `release` | Prepare milestone builds, PRs and release records |
 | `knowledge` | Maintain and query project knowledge |
 | `context` | Retrieve targeted instructions for each role |

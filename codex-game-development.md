@@ -1,6 +1,6 @@
 # Using OpenAI Codex for game development with multiple AI agents
 
-[TeamStaq](README.md) can coordinate gameplay, persistence and UI work while you keep control of the backlog, playtesting and pull requests. This Orchestrator example uses a Unity inventory change that touches three systems.
+In [TeamStaq](README.md) Orchestrator mode, you bring a ready task to one ⭐ Coordinator chat. The Coordinator assigns temporary subagents as needed and returns the changes, smoke checks and gaps. You own planning, the backlog, independent QA, pull requests and release.
 
 ## Give Codex a ready game development task
 
@@ -22,7 +22,9 @@ I own the board, independent QA, pull request and release.
 | Gameplay | Which code path commits the inventory change? | Crafting transaction and focused tests |
 | UI | Does opening the menu twice register the same action twice? | Crafting view and input bindings |
 
-Start with the reproduction. If the count drops once in storage but twice on screen, investigate the view before changing the transaction. Only assign changes where the evidence points. One operator should control a shared Unity Editor session.
+Start with the reproduction. If the count drops once in storage but twice on screen, investigate the view before changing the transaction. One operator should control a shared Unity Editor session.
+
+These are possible investigations. A single developer may be enough. Independent checks can run in parallel within the [shared limit](CAPACITY.md) of 10 concurrent subagents in Normal Work or 30 in explicitly requested Swarm, excluding the Coordinator.
 
 ## Record a task without creating a Kanban board
 

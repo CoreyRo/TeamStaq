@@ -8,6 +8,8 @@ Ask for [workflow mode and integrations](INSTALL.md#workflow-modes) together. De
 
 Record the goal and boundaries in the [product brief](Templates/Product-Brief.md). Ask the owner to identify who can authorize scope, change the work tracker, review and merge changes, and publish a release. Record which sources are authoritative for each decision. One person can fill multiple roles.
 
+Keep one ⭐ Coordinator chat. PM and QA are workflow responsibilities. With orchestration enabled, the Coordinator assigns temporary subagents directly as needed. They all share [one pool](CAPACITY.md) of up to 10 concurrent subagents in Normal Work or 30 in explicitly requested Swarm, excluding the Coordinator. Keep independent QA and required independent review separate from implementation.
+
 | Role | Responsibility |
 | --- | --- |
 | Owner | Defines the outcome and authorizes scope and release decisions |

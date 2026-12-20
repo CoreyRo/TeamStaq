@@ -40,6 +40,7 @@ class OnboardingTests(unittest.TestCase):
                 self.assertIn("Use one Coordinator chat for the project.", policy)
                 self.assertIn("Only with orchestration enabled, the Coordinator delegates directly "
                               "to specialist subagents on demand.", policy)
+                self.assertIn("Use temporary subagents for bounded tasks.", policy)
                 self.assertNotIn("verified roster refresh", policy)
                 self.assertNotIn("Keep the existing Coordinator and department ownership", policy)
                 self.assertIn("May QA merge eligible PRs after required checks pass? No (default) or Yes.", policy)

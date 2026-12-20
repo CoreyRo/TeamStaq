@@ -20,6 +20,8 @@ Each card is scoped through the normal interface. The latter two extend the basi
 
 ## Build and check
 
+The Coordinator assigns temporary subagents as needed. PM handles intake and status without testing. The implementer runs focused checks. Independent QA evaluates the evidence and covers remaining acceptance criteria. If an independent check must wait for capacity, keep that gate open.
+
 Use [specialist delegation](.agents/skills/department-delegation/SKILL.md) and the [verification stages](.agents/skills/verification-evidence/SKILL.md). For EXPORT-01.1 the developer checks filtering and reports the evidence to QA. QA exercises the uncovered download path against the same fixture. When the special-character scenario changes, preserve unrelated filtering evidence.
 
 At [closure](.agents/skills/slice-operations/references/close.md) link the [review record](Templates/Pull-Request.md) to [evidence](Templates/Evidence.md) and record a short [retrospective](Templates/Retrospective.md). Keep the next slice paused until authorized.

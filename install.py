@@ -143,9 +143,9 @@ right after setup. If you ran setup from a shell, paste the handoff into that ch
 
 Review the adoption profile. Use one Coordinator chat for the project. Reuse the
 verified Coordinator and preserve active assignments, holds and local records.
-Treat legacy department routing as history. Only with orchestration enabled,
+Ignore retired routing records. Only with orchestration enabled,
 the Coordinator delegates directly to specialist subagents on demand.
-Setup requires no worker registration or cross-chat acknowledgments.
+Use temporary subagents for bounded tasks. No separate chats or registration are required.
 Use the confirmed setup
 preferences. If they're missing, ask for them together and include this question.
 Would you like to set up Microsoft GraphRAG now?

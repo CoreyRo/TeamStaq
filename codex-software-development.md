@@ -1,6 +1,6 @@
 # OpenAI Codex workflow for software development with Kanban and QA
 
-[TeamStaq](README.md) coordinates planning, implementation and verification across multiple Codex sessions. This Full Studio example follows a bug from the backlog to a release decision.
+[TeamStaq](README.md) runs planning, implementation, independent QA and release preparation from one ⭐ Coordinator chat. This Full Studio example follows a bug from the backlog to a release decision.
 
 **The bug** — A support agent filters orders to “Paid” and exports a CSV. The file includes unpaid orders. The fix needs to cover both the visible table and the server that generates the file.
 
@@ -26,6 +26,8 @@ Use the [Markdown board](.agents/skills/markdown-kanban/SKILL.md) or an approved
 | CSV-41.2 · Apply the filter | API developer | The query respects both the status and the account boundary. |
 | CSV-41.3 · Check the downloaded file | QA | The exported IDs match the expected IDs across pages. |
 
+The Coordinator assigns temporary subagents directly as each stage needs them. All stages share [one limit](CAPACITY.md) of 10 concurrent subagents in Normal Work or 30 in explicitly requested Swarm, excluding the Coordinator.
+
 Agree on the request format first. The client and API developers can then work in parallel if they own separate files. If both need the same schema file, assign one writer.
 
 ## Check the result before closing the cards
@@ -41,7 +43,7 @@ Create a fixture with two paid orders on different pages, one unpaid order and o
 
 The expected result is a test specification. Record the actual download separately. If a developer has already verified the query, QA can concentrate on the browser download and any unverified account boundaries. Reuse evidence only while the relevant code, configuration and test inputs match.
 
-## Resume in a new Codex chat
+## Resume after an interruption
 
 From the installed project root, inspect the saved workflow and local context index.
 
