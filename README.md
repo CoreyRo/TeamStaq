@@ -14,12 +14,12 @@ Your ⭐ Coordinator assigns work directly to temporary subagents as needed. Pla
 
 Same app or game, same coding budget. A casual user asks Astra to handle planning, cards, development and QA in plain chat with no project instructions, MCP or retrieval. TeamStaq Full Studio carries decisions, work status and test evidence across sessions.
 
-| Estimated project totals | Casual user in plain Astra | Optimized TeamStaq | Tokens saved |
-| --- | ---: | ---: | ---: |
-| Mature app · 100 tasks | 5,200,000 | 3,611,200 | **1,588,800 (30.6%)** |
-| Large game · 250 tasks | 19,200,000 | 11,728,000 | **7,472,000 (38.9%)** |
+| Estimated project tokens | Plain Astra | TeamStaq · high reuse | With fewer handoffs | Total saved vs. Astra with fewer handoffs |
+| --- | ---: | ---: | ---: | ---: |
+| Mature app · 100 tasks | 5,200,000 | 3,611,200 | 3,588,700 | **1,611,300 (31.0%)** |
+| Large game · 250 tasks | 19,200,000 | 11,728,000 | 11,665,500 | **7,534,500 (39.2%)** |
 
-<sub>Illustrative estimates. Savings depend on avoided rework and repeated context. TeamStaq can cost more on small tasks. [See the budgets, estimated reprompts and assumptions](BENCHMARKS.md#project-cost-assumptions).</sub>
+<sub>The last two columns assume one Coordinator cuts the remaining session recovery budget by 25%. This is a projection. Both TeamStaq scenarios use 3,912 instruction tokens per task. If TeamStaq avoids half the projected repetition and rework, savings fall to **11.5% for the app** and **16.9% for the game**. Small tasks can cost more. [See the budgets, estimated reprompts and assumptions](BENCHMARKS.md#project-cost-assumptions).</sub>
 
 ## Measured benchmarks
 
