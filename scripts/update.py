@@ -124,14 +124,19 @@ def main(argv=None, *, source=SOURCE_ROOT):
         root = args.target.absolute()
         plan = [(item.destination.relative_to(root), item.before.contents if item.before else None,
                  item.after.contents, item.after.mode) for item in changes]
+        chat_check = False
+
         def verify_routing():
+            nonlocal chat_check
             # Run trusted code only, never import modules from the target.
             if not (root / ".delivery-kit/runtime/workflow.py").is_file():
                 return
             try:
                 probe = subprocess.run([sys.executable, "-B", str(runtime), "--root", str(root), "doctor"],
                                        capture_output=True, timeout=30, check=True)
-                if not json.loads(probe.stdout).get("routing", {}).get("checked"):
+                report = json.loads(probe.stdout)
+                chat_check = report.get("operations", {}).get("preferences", {}).get("mcp") == "on"
+                if not report.get("routing", {}).get("checked"):
                     raise InstallError("Updated assignment routing failed verification.")
             except subprocess.SubprocessError as exc:
                 raise InstallError("Cannot verify updated routing.") from exc
@@ -139,6 +144,11 @@ def main(argv=None, *, source=SOURCE_ROOT):
         _trusted_module(runtime, "lifecycle").apply(root, plan, preview=not args.apply, verify=verify_routing)
         if args.apply:
             print("Update complete.")
+            if chat_check:
+                print("Chat MCP unverified. Follow project-administration's live MCP check in the Coordinator "
+                      "chat. Call get_index_health and compare connectionId using kit.py doctor --chat-id ID. "
+                      "If tools remain missing or stale after reconnect, fully quit and restart Codex, "
+                      "reopen this same chat and say 'verify MCP'.")
         else:
             print("Preview only. No files written.")
     except (InstallError, OSError, ValueError, KeyboardInterrupt) as exc:

@@ -22,7 +22,7 @@ Use the installed CLI from the target project. For example, `python -B .delivery
 | Tracker | Verify existing card and milestone links in the approved tracker. Keep externally managed tasks with the owner when Kanban is disabled. |
 | Knowledge | Follow [knowledge adoption](KNOWLEDGE.md). Preview [compatible sources](MIGRATION.md) and approve the exact import. Run `context sync` for changes or `context sync --verify-all` for an integrity audit. Check original source, decision status, search results and citation paths. Do not assume old embeddings or graph relationships are compatible. |
 | Health | Review `doctor`, `optimize` and `context get-index-health`. After an approved refresh, verify a known query and a negative example. [Diagnostics](DIAGNOSTICS.md) explains optional local counters. |
-| MCP | With MCP enabled, `doctor --probe-mcp` starts the current TeamStaq runtime in isolated stdio mode and checks its handshake and tool names. It never runs arbitrary commands from configuration. Verify host connectivity separately before relying on it. |
+| MCP | With MCP enabled, `doctor --probe-mcp` starts the current TeamStaq runtime in isolated stdio mode and checks its handshake and tool names. It never runs arbitrary commands from configuration. Complete [live chat verification](INSTALL.md#verify-mcp-in-codex) separately. |
 
 If previous worker activity is unclear, preserve the assignment and resolve ownership before allowing another writer into that scope.
 

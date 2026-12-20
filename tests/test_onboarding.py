@@ -82,6 +82,7 @@ class OnboardingTests(unittest.TestCase):
             self.assertEqual(config.read_bytes(), original)
             self.assertTrue((target / install.PROJECT_MARKETPLACE).is_file())
             self.assertIn("--mcp off --graphrag defer --qa-merge off", output.getvalue())
+            self.assertNotIn("restart Codex", output.getvalue())
 
     def test_no_mcp_leaves_absent_config_absent(self):
         with TemporaryDirectory() as directory, redirect_stdout(StringIO()):

@@ -51,6 +51,10 @@ With context enabled after full setup, check the local context index using the i
 Only with knowledge enabled and approved GraphRAG work, follow the project-knowledge skill. Confirm the allowlist, run a real index and smoke query against the approved corpus, and check the result against its sources. Report GraphRAG as verified only after both steps succeed.
 ```
 
+## Live MCP verification
+
+After setup or enabling MCP, run the [live MCP check](../project-administration/SKILL.md#live-mcp-check) in the actual Coordinator chat. Skip when off. CLI success alone leaves chat access unverified. If tools stay missing or stale after reconnect, tell the user to fully quit and restart Codex, reopen this same chat and say “verify MCP”. Repeat the check before reporting success.
+
 ## Resume or reconfigure
 
 On resume, read `.delivery-kit/preferences.json` before using any integration. The `--show` command validates and displays it without writing. If an older setup lacks the profile, collect the mode and six settings together before enabling optional actions.

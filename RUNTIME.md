@@ -205,4 +205,6 @@ The server advertises `status`, `packet`, literal local `search`, and the follow
 | `get_evidence` | `scope` |
 | `get_index_health` | none |
 
+The MCP health tool includes a startup `connectionId`. Follow [live chat verification](INSTALL.md#verify-mcp-in-codex) after setup and upgrades. The CLI health command does not supply this identifier.
+
 Prefer `get_context` for task-specific context. `search` reads an explicitly built [literal knowledge index](KNOWLEDGE.md), and `search_knowledge` queries the approved SQLite context corpus. If the context index is missing or stale, synchronize it using CLI or read the governing source directly. MCP tools never write tracker state, synchronize the index, or update retrieval metrics/cache. Optional vector ranking uses an approved model directory set through the server launch environment as `TEAMSTAQ_MODEL_DIR`; synchronize explicitly via CLI first. Tool calls cannot set paths. Requests and results have size limits. A process without an approved root can advertise its catalog and denies tool calls. The server exits when its input closes.

@@ -1,6 +1,7 @@
 """Command-line and stdio entry points for TeamStaq."""
 
 import argparse
+import hashlib
 import importlib
 import importlib.util
 import json
@@ -128,8 +129,19 @@ def _error(request_id, code, message):
     _write_message({"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": message}})
 
 
+def _connection_id(root):
+    """Identify the project and runtime without disclosing its absolute path."""
+    digest = hashlib.sha256(os.fsencode(os.path.normcase(str(root.resolve()))))
+    digest.update(b"\0" + os.fsencode(os.path.normcase(str(Path(__file__).resolve()))))
+    for name in ("kit", "context", "context_store", "context_compiler", "context_decisions", "workflow"):
+        digest.update(hashlib.sha256(Path(__file__).with_name(name + ".py").read_bytes()).digest())
+    return digest.hexdigest()[:24]
+
+
 def mcp(root):
     session = {}
+    # Capture once. An old process must not inherit a newer identity after an upgrade.
+    connection_id = _connection_id(root) if root else None
     while True:
         raw = sys.stdin.buffer.readline(MAX_FRAME + 1)
         if not raw:
@@ -167,7 +179,7 @@ def mcp(root):
             result = {
                 "protocolVersion": requested if requested in PROTOCOLS else PROTOCOLS[-1],
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "teamstaq", "version": "1.0.0"},
+                "serverInfo": {"name": "teamstaq", "version": "1.7.0"},
             }
         elif method == "ping":
             result = {}
@@ -186,7 +198,10 @@ def mcp(root):
                     }
                     _write_message({"jsonrpc": "2.0", "id": request_id, "result": result})
                     continue
-                data = json.dumps(_tool_call(root, params, session), ensure_ascii=False, separators=(",", ":"))
+                value = _tool_call(root, params, session)
+                if params.get("name") == "get_index_health":
+                    value = dict(value, connectionId=connection_id)
+                data = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
                 if len(data.encode("utf-8")) > MAX_RESULT:
                     raise ValueError("Result exceeds the size limit.")
                 result = {"content": [{"type": "text", "text": data}], "isError": False}
@@ -304,6 +319,7 @@ def main(argv=None):
             parsers.add_parser(command, help=help_text)
         parsers.choices["doctor"].add_argument("--probe-mcp", action="store_true",
                                               help="probe this runtime over isolated local stdio")
+        parsers.choices["doctor"].add_argument("--chat-id", help="compare connectionId from this chat's TeamStaq get_index_health")
         seed = parsers.choices["init"].add_mutually_exclusive_group()
         seed.add_argument("--empty", action="store_true", help="start empty (default)")
         seed.add_argument("--demo", action="store_true", help="seed the worked example in new state")
@@ -351,6 +367,13 @@ def main(argv=None):
             result = {"initialized": True, "exampleAdded": new and example}
         elif args.command == "doctor":
             result = _doctor(root)
+            if args.chat_id is not None:
+                if result["operations"].get("preferences", {}).get("mcp") != "on":
+                    raise ValueError("Chat check requires saved MCP opt-in.")
+                if args.chat_id != _connection_id(root):
+                    raise ValueError("MCP identity mismatch. Check the project and reconnect TeamStaq. "
+                                     "If stale, fully quit and restart Codex, reopen the same chat and retry.")
+                result["chatIdentity"] = "matched"
             if args.probe_mcp:
                 result["stdio"] = _probe(root)
                 if result["stdio"]["status"] == "failed":

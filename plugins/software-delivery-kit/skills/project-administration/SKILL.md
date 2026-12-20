@@ -13,6 +13,14 @@ Use for project operations, onboarding and record reconciliation. Start with [in
 4. Before authorized connector writes confirm enabled integration, destination, audience and stable key. Share only approved details and links for that audience. Read first, post once, verify readback; reconcile uncertain writes before retrying. During opt-out use approved local records and skip disabled calls. Obtain separate authorization to publish past updates on re-enable.
 5. Close with outcome, evidence, open decisions, approvals and remaining pauses. Record requested work only.
 
+## Live MCP check
+
+After setup, upgrade, enabling MCP or a “verify MCP” request, preserve holds. Skip when MCP is off. Use the existing project Coordinator chat. If unavailable, report chat access unverified. Never contact another chat without authorization.
+
+1. Call TeamStaq `get_index_health` through that chat's own tools. Compare its fresh `connectionId` via `python -B .delivery-kit/runtime/kit.py doctor --chat-id ID` from the intended project. Require `chatIdentity=matched`. CLI, isolated probes and tool discovery alone cannot verify chat access.
+2. Separate connection from index readiness. With context enabled require ready health. With knowledge also enabled call chat-bound `search_knowledge` for a known approved term and check its cited lines against the source. Report stale or missing data separately. Never broaden indexing permissions.
+3. For missing tools, failed transport or stale identity, check project, trust, MCP settings and launch configuration. Try supported reconnect if available. If still stale or absent, tell the user “Save work, fully quit and restart Codex, reopen this same project and Coordinator chat, then say ‘verify MCP’.” Repeat from step 1. Never force quit, kill the server, recreate chats or resume work. Report persistent failures and use approved fallback without claiming live access.
+
 ## Project lifecycle
 
 Use `python -B .delivery-kit/runtime/kit.py` from the confirmed project root for the commands below. On an older installation check command availability first.

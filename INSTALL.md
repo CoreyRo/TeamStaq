@@ -94,7 +94,17 @@ The generated `.codex/config.toml` contains absolute interpreter and runtime pat
 
 Keep `.delivery-kit/` local and ignored by Git. Never commit its state, evidence, or knowledge index.
 
+## Verify MCP in Codex
+
+After installation, upgrade or enabling MCP, the Coordinator must check the connection in the **existing project chat**. Skip this when MCP is off. A listed configuration, CLI search or successful `doctor --probe-mcp` only establishes local readiness.
+
+1. Call TeamStaq’s native `get_index_health` tool in the Coordinator chat. From the project root run `python -B .delivery-kit/runtime/kit.py doctor --chat-id ID` with the returned `connectionId`. Require `chatIdentity` to match. The identifier checks the project path and loaded runtime. It cannot prove where a copied value came from.
+2. With context enabled, check for a ready index. With knowledge also enabled, call `search_knowledge` in the same chat for a known approved term and compare the citation with its source. Report stale data separately from connection failures.
+3. For a missing tool, unreachable server or mismatched identity, check project trust, the configured launch path and MCP preferences. Try reconnecting if available. If the tools remain missing or stale, tell the user to **save work, fully quit and restart Codex, reopen the same project and Coordinator chat, then say “verify MCP”**. Repeat the live checks. Do not restart automatically or lift holds. If still unavailable, report chat access unverified and use approved local fallback.
+
 ## Update TeamStaq
+
+After applying the update, [verify MCP in Codex](#verify-mcp-in-codex) when enabled.
 
 Start in the project's **⭐ Coordinator** chat and ask: **“Update TeamStaq.”** The update must fetch the official [TeamStaq repository](https://github.com/CoreyRo/TeamStaq) and plugin source even if the reported version or revision matches what is installed. Review incoming changes against the local project before applying them. Preserve local edits and configuration, resolve conflicts with the project owner rather than overwriting them, then run the supported setup/health check and summarize what changed and what was verified. A matching version is not a reason to skip fetching or refreshing.
 
