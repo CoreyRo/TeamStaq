@@ -32,7 +32,7 @@ def mode_procedures(features):
         "Reconcile the approved tracker against evidence." if "kanban" in features else "The owner manages the board.",
     ]
     if "orchestration" in features:
-        routing.append("One Coordinator assigns ready work directly to on-demand specialists. Keep ownership exclusive, check dependencies and collect evidence. No worker delegation. "
+        routing.append("One Coordinator runs intake before work and on scope changes. Assign independent outputs directly to lowest capable allowed specialists. Keep ownership exclusive, check dependencies and collect evidence. No worker delegation. "
                        "One total limit excluding the Coordinator. Normal Work allows 10 subagents. Explicit Swarm allows 30 throughout the assignment.")
     checks = [
         "Developers smoke-test changed behavior and affected dependencies." if "smoke" in features else "",
@@ -348,6 +348,20 @@ class Index:
 
     def mandatory_documents(self, role, task, operation, missing=None):
         seeds = set(self.kernels)
+        # Match explicit operations only. Mentioning documentation in a task
+        # must not reload assignment procedures for every worker.
+        assignment = {
+            "assignment intake": ("department-delegation",),
+            "research": ("project-knowledge",),
+            "docs": ("project-knowledge",),
+        }
+        for skill in assignment.get(normalized(operation or ""), ()):
+            if skill in self.disabled:
+                continue
+            if skill in self.skills:
+                seeds.add(self.skills[skill])
+            elif missing is not None and self.installed:
+                missing.add(skill)
         if (canonical_role(role) == "pm" and "department-delegation" in self.skills
                 and "department-delegation" not in self.disabled):
             seeds.add(self.skills["department-delegation"])

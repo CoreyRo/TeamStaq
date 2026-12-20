@@ -10,6 +10,8 @@ Ask **“Install TeamStaq”** with the setup skill available in the target proj
 
 At initialization and resume, follow the [project administration skill](.agents/skills/project-administration/SKILL.md) to ensure exactly one leading ⭐ on the primary Coordinator chat's title. With orchestration enabled, the Coordinator assigns specialists directly as work becomes ready. Setup needs only the primary chat. Keep worker titles unchanged. If the supported title update is unavailable, follow the skill's manual alternative.
 
+Once installed, register each substantive assignment before execution, including research and documentation: `python -B .delivery-kit/runtime/kit.py intake KIND [--card ID --verified]`, where KIND is `research`, `docs`, `mechanical`, `code`, `design`, `review` or `admin`. This is an explicit CLI step, not automatic interception of chat. See [assignment workflow](WORKFLOW.md#register-each-assignment). If the installed runtime lacks this command, use the [TeamStaq update procedure](#update-teamstaq) before relying on intake.
+
 ## Choose project knowledge setup
 
 Before running setup, the Coordinator asks for the workflow mode, any Custom features and all six integration choices in one prompt and waits for your reply. You can accept the defaults or override individual choices.

@@ -12,9 +12,9 @@ import workflow
 # Changes to the source or its chunking need a fresh review of the corresponding brief.
 PINS = {
     "department-delegation": (
-        "54ed3793705142f17fc404dcd89956ec210cf7156f0331a644e4bbeab5c207b9",
-        "e1e6fb29130f19e155a1d08dc72ea50f57105663514022b901eca088a7cc7779",
-        "802b6bf19df78386ef6dda79df44813255476ae38b86ac24bbf05a3668a7e755", 6, 22),
+        "d9b182fc17ae0e01b17003a37e8a97a0169eaa5d5881110f25ca5385b5b39c7d",
+        "0f2ff9327ccc8a8f033f45ec4608bfd6360cf115cdc37b3be71e6eb5013773a0",
+        "77043fbda7c8e3dae3d95a32959a91db88362031c4723dd00824a1c0d133c91a", 6, 22),
     "verification-evidence": (
         "14b680c14c56ab33d659aa2c8a90608ec79e7346d841d452b626870b7d8151d0",
         "26cae06719a459f882ab73c817901bc245ccfefc6c0ae440ff42aa50672aa273",

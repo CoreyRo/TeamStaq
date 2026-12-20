@@ -6,6 +6,8 @@ Run large software projects and games from one Codex chat. TeamStaq turns a prod
 
 Your ⭐ Coordinator assigns work directly to temporary subagents as needed. Planning, development, QA and release preparation are stages of the same workflow. You manage them from one chat.
 
+The Coordinator [checks each assignment](WORKFLOW.md#register-each-assignment) before execution, including research and documentation, and routes it to the lowest capable model allowed by your settings.
+
 [Normal Work](CAPACITY.md) allows up to 10 concurrent subagents in total. Explicitly request Swarm for an assignment to raise that limit to 30. The Coordinator is excluded and lower host limits apply.
 
 **[Get started](#start-with-codex) · [Compare modes](#choose-how-much-of-the-workflow-to-hand-over) · [App example](codex-software-development.md) · [Unity game example](codex-game-development.md)**
@@ -16,16 +18,16 @@ Same app or game, same coding budget. A casual user asks Astra to handle plannin
 
 | Estimated project tokens | Plain Astra | TeamStaq · high reuse | With fewer handoffs | Total saved vs. Astra with fewer handoffs |
 | --- | ---: | ---: | ---: | ---: |
-| Mature app · 100 tasks | 5,200,000 | 3,611,200 | 3,588,700 | **1,611,300 (31.0%)** |
-| Large game · 250 tasks | 19,200,000 | 11,728,000 | 11,665,500 | **7,534,500 (39.2%)** |
+| Mature app · 100 tasks | 5,200,000 | 3,609,000 | 3,586,500 | **1,613,500 (31.0%)** |
+| Large game · 250 tasks | 19,200,000 | 11,722,500 | 11,660,000 | **7,540,000 (39.3%)** |
 
-<sub>The last two columns assume one Coordinator cuts the remaining session recovery budget by 25%. This is a projection. Both TeamStaq scenarios use 3,912 instruction tokens per task. If TeamStaq avoids half the projected repetition and rework, savings fall to **11.5% for the app** and **16.9% for the game**. Small tasks can cost more. [See the budgets, estimated reprompts and assumptions](BENCHMARKS.md#project-cost-assumptions).</sub>
+<sub>The last two columns assume one Coordinator cuts the remaining session recovery budget by 25%. This is a projection. Both TeamStaq scenarios use 3,890 tokens per task for instructions and intake. If TeamStaq avoids half the projected repetition and rework, savings fall to **11.6% for the app** and **16.9% for the game**. Small tasks can cost more. [See the budgets, estimated reprompts and assumptions](BENCHMARKS.md#project-cost-assumptions).</sub>
 
 ## Measured benchmarks
 
 | What we measured | Baseline | Optimized | Fewer tokens |
 | --- | ---: | ---: | ---: |
-| Six workflow stages · fresh agents vs. returning agents with verified handoffs | 7,370 | 3,912 | **46.9%** |
+| Six workflow stages · fresh agents vs. returning agents with verified handoffs | 7,161 | 3,832 | **46.5%** |
 | Four knowledge lookups · routed files vs. SQLite search | 551 | 277 | **49.7%** |
 
 SQLite retrieval found **7/7 required rules** and **11/11 expected document matches**, with three extra matches and no stale passages. These synthetic benchmarks measure instruction text and retrieval quality. They don’t measure coding accuracy or total costs against Astra.

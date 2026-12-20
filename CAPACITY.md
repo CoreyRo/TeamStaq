@@ -2,6 +2,8 @@
 
 Start each new assignment in [Normal Work](.agents/skills/normal-work/SKILL.md). When orchestration is enabled, one primary Coordinator directly assigns specialists on demand. All temporary subagents share one pool of up to 10 concurrent workers, excluding the Coordinator. With nine active subagents, one slot remains in Normal Work. Use only authorized, independent tasks and respect lower project limits, host capacity and shared resources. Codex chooses its own default when its concurrency setting is unset.
 
+Register substantive assignments, including research and docs, with `python -B .delivery-kit/runtime/kit.py intake KIND [--card ID --verified]` before execution. Follow the owner’s model rules and select the lowest capable host model. Parallelize only independent tasks when scope calls for it; one primary Coordinator retains ownership. Verify board state first when board use is enabled.
+
 When the owner explicitly requests [Swarm](.agents/skills/swarm/SKILL.md), the same pool expands to a maximum of 30 concurrent workers throughout the assignment, including follow-ups and resumes. A new assignment starts in Normal Work. Keep prerequisite work serial. Follow [specialist delegation](.agents/skills/department-delegation/SKILL.md) for assignment tracking, verified launches, capacity refills and completion.
 
 Count every temporary subagent, including anyone handling PM, independent QA, review or authorized optimization. Enabling a workflow responsibility reserves no slots. Only the Coordinator assigns workers.

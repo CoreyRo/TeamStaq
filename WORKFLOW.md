@@ -53,6 +53,16 @@ Ask “May QA merge approved changes after all gates pass?” alongside the othe
 
 Use [delivery procedures](02-Delivery.md) for intake, QA, review and handoff. QA merging defaults off. Release requires separate approval.
 
+## Register each assignment
+
+Before substantive execution, including research or documentation, register the request from the project root with `python -B .delivery-kit/runtime/kit.py intake KIND [--card ID --verified]`. Choose `research`, `docs`, `mechanical`, `code`, `design`, `review` or `admin`. This read-only check returns the execution path, skill names and relative model tiers. The Coordinator maps tiers to available models and loads relevant project and host skills. It grants no authority and cannot intercept chat.
+
+With Kanban, pass --verified only after checking the approved tracker for the exact ID, scope, links, dependencies and holds. This is an attestation. The runtime cannot query Linear itself. Resolve ready=false (exit 2) before execution. Without Kanban omit both flags.
+
+Check distinct cards separately. For independent outputs on one card use `intake research research docs --card ID --verified`. Give each output one writer and integrate once. Use economy for mechanical extraction, standard for routine analysis and writing. Reserve `--complexity hard` for difficult reasoning and `--complexity critical` for high risk. Recheck changed parts only. Follow the owner’s model rules and choose the lowest capable host model. A changed scope requires a new intake. One primary Coordinator owns the request; delegate only independent work, and verify enabled board state before using it.
+
+The intake command is part of the documented operating flow; if the installed runtime does not recognize it, stop and update TeamStaq through the [supported upgrade path](INSTALL.md#update-teamstaq) before relying on it.
+
 ## Local context and recovery
 
 **Bringing an existing project?** TeamStaq keeps your instructions and checks for conflicting settings. [Review the rules and recovery commands](INSTALL.md#existing-project-instructions) before handing off work.

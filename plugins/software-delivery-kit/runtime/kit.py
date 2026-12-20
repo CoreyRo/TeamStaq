@@ -13,7 +13,7 @@ from pathlib import Path
 import context as operational
 from preferences import enabled_features, read_preferences
 from storage import initialized, locked_state, read_state
-from workflow import execute, packet, register, require_feature, summary
+from workflow import check_routing, execute, packet, register, require_feature, summary
 
 MODULES = ("instructions", "context", "coordination", "dashboard", "knowledge", "integrations", "evidence")
 GROUPED = {"repair": "lifecycle", "rollback": "lifecycle", "uninstall": "lifecycle",
@@ -276,7 +276,7 @@ def _doctor(root):
                           for name in (*COMMAND_MODULES.values(), "handoff")}}
     for key, check in (("instructions", audit), ("operations", diagnostics.health), ("policy", policy.load),
                        ("installation", lifecycle.health), ("continuity", continuity.health),
-                       ("profile", adoption.profile)):
+                       ("profile", adoption.profile), ("routing", check_routing)):
         try:
             result[key] = check(root)
         except (ValueError, OSError, TypeError, KeyError, sqlite3.Error) as exc:
@@ -357,6 +357,9 @@ def main(argv=None):
                     result["needsAttention"] = True
         else:
             result = execute(root, args)
+        if args.command == "intake":
+            print(json.dumps(result, separators=(",", ":")))
+            return 0 if result["ready"] else 2
         print(json.dumps(result, ensure_ascii=True, indent=2))
         return 2 if args.command == "start" and not result["started"] else 0
     except (ImportError, OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:

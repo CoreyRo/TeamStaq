@@ -1,6 +1,8 @@
 """Preview or apply a reviewable update of TeamStaq's managed project files."""
 
 import argparse
+import json
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 import stat
@@ -122,7 +124,19 @@ def main(argv=None, *, source=SOURCE_ROOT):
         root = args.target.absolute()
         plan = [(item.destination.relative_to(root), item.before.contents if item.before else None,
                  item.after.contents, item.after.mode) for item in changes]
-        _trusted_module(runtime, "lifecycle").apply(root, plan, preview=not args.apply)
+        def verify_routing():
+            # Run trusted code only, never import modules from the target.
+            if not (root / ".delivery-kit/runtime/workflow.py").is_file():
+                return
+            try:
+                probe = subprocess.run([sys.executable, "-B", str(runtime), "--root", str(root), "doctor"],
+                                       capture_output=True, timeout=30, check=True)
+                if not json.loads(probe.stdout).get("routing", {}).get("checked"):
+                    raise InstallError("Updated assignment routing failed verification.")
+            except subprocess.SubprocessError as exc:
+                raise InstallError("Cannot verify updated routing.") from exc
+
+        _trusted_module(runtime, "lifecycle").apply(root, plan, preview=not args.apply, verify=verify_routing)
         if args.apply:
             print("Update complete.")
         else:

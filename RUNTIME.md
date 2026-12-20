@@ -71,6 +71,8 @@ When a [project policy](POLICY.md) requires fresh evidence, supply `--evidence-i
 
 ## Worker activity
 
+For configured Kanban projects, [check intake](WORKFLOW.md#register-each-assignment) and add `--verified` to card claims only after live verification.
+
 Use `worker claim WORKER --card CARD --file relative/path --resource NAME
 --summary "Scope"` before shared local work. Repeat `--file` and `--resource`
 to reserve more lanes. Claims intersecting an active path, including nested
@@ -82,7 +84,7 @@ silent, confirm it stopped before releasing its claim.
 All temporary subagents share [one pool](CAPACITY.md) excluding the Coordinator. Claims default to Normal Work (10 workers total). For explicitly requested Swarm (30 total), append `--staffing swarm --swarm-authorized` to each claim throughout the assignment. For example, use the following command for a ready card with an available write scope.
 
 ```sh
-python -B .delivery-kit/runtime/kit.py worker claim dev --card EXPORT-02.1 --file export.py --summary "Respect the column selection" --staffing swarm --swarm-authorized
+python -B .delivery-kit/runtime/kit.py worker claim dev --card EXPORT-02.1 --verified --file export.py --summary "Respect the column selection" --staffing swarm --swarm-authorized
 ```
 
 State writes use an exclusive directory lock and atomic replacement. In case

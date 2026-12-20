@@ -38,6 +38,46 @@ class ModeRoutingTests(unittest.TestCase):
     def task(self):
         self.cli("task", "add", "T", "--title", "Fix export", "--acceptance", "Download filtered rows")
 
+    def test_research_expands_to_independent_draft_then_shared_index(self):
+        before = storage.read_state(self.root)
+        plan = self.cli("intake", "research", "research", "docs")
+        self.assertTrue(plan["ready"])
+        self.assertEqual(plan["executor"], "specialist")
+        self.assertEqual([row["kind"] for row in plan["outputs"]], ["research", "research", "docs"])
+        self.assertTrue(all(row["tier"] == "standard" and row["effort"] == "low" for row in plan["outputs"]))
+        self.assertEqual(plan["skills"].count("project-knowledge"), 1)
+        self.assertEqual(self.cli("intake", "mechanical")["outputs"][0]["tier"], "economy")
+        self.assertEqual(self.cli("intake", "design", "--complexity", "hard")["outputs"][0]["effort"], "medium")
+        self.assertEqual(before, storage.read_state(self.root))
+        self.task()
+        claim = ["--task", "T", "--summary", "Reference"]
+        for name in ("first", "second", "draft"):
+            self.cli("worker", "claim", name, *claim, "--file", name + ".md", "--kind", "docs")
+        self.cli("worker", "claim", "index", *claim, "--file", "draft.md", error="overlaps")
+        self.configure(mode="custom", features=[])
+        self.assertEqual(self.cli("intake", "research")["skills"], [])
+        self.assertEqual(self.cli("intake", "docs")["executor"], "local")
+
+    def test_live_card_gate_and_tracker_switch(self):
+        self.configure(mode="full-studio", tracker="linear")
+        for flags in ([], ["--card", "COR-1"]):
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(kit.main(["--root", str(self.root), "intake", "docs", *flags]), 2)
+            self.assertFalse(json.loads(out.getvalue())["ready"])
+        flags = ["--card", "COR-1", "--verified"]
+        self.assertTrue(self.cli("intake", "docs", *flags)["ready"])
+        self.configure(mode="full-studio")
+        self.cli("card", "add", "COR-1", "--title", "Index", "--acceptance", "Links", "--milestone", "M")
+        claim = ["worker", "claim", "writer", "--file", "draft.md", "--summary", "Draft"]
+        self.cli(*claim, *flags[:-1], error="--verified")
+        board = self.root / "TEAMSTAQ-CARDS.md"
+        for status in ("blocked", "done", "backlog"):
+            board.write_text(f"## COR-1 - Index\n- Status: {status}\n")
+            self.cli(*claim, *flags, error="ready Markdown card")
+        board.write_text("## COR-1 - Index\n- Status: ready\n")
+        self.assertTrue(self.cli("intake", "docs", *flags)["ready"])
+        self.assertEqual(self.cli(*claim, *flags, "--kind", "docs")["status"], "active")
+
     def test_direct_task_preserves_ownership_and_returns_smoke_to_owner(self):
         self.task()
         self.cli("coordination", "assign", "T", "--owner", "Engineering", "--next", "Fix")
