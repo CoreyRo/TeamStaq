@@ -160,6 +160,7 @@ confirmation is pending, or verification is incomplete. Record it as verified
 only after an approved index and sample query both succeed. Include the evidence.
 
 Follow the installed AGENTS.md and any TeamStaq companion within project overrides.
+Apply them in this chat now. Before substantive work run kit.py intake and resolve blockers.
 Load context-efficiency only with context, slice-planning only with planning and
 pause-resume for interrupted work. Keep mutable context in approved local state.
 Apply only enabled procedures. Leave disabled responsibilities to the owner. Honor holds. PM never tests. Reuse verified coverage and preserve mandatory gates.
@@ -510,6 +511,8 @@ def _setup(source, target, *, files, runtime, dry_run, no_mcp=False, demo=False)
             check=True, capture_output=True, timeout=30,
         )
         report = json.loads(doctor.stdout)
+        if "routing" in report and not report["routing"].get("checked"):
+            raise InstallError("Installed TeamStaq assignment routing failed verification.")
         if not report.get("initialized"):
             raise InstallError("Installed TeamStaq runtime did not verify initialization.")
         audit = report.get("instructions")

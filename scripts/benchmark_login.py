@@ -15,6 +15,9 @@ import context_compiler
 import context_store
 import context_decisions
 import preferences
+import workflow
+from argparse import Namespace
+from unittest.mock import patch
 from context import MANAGED_SKILLS, KERNEL, deliver_context
 
 BRIEF = """# LOGIN-01
@@ -204,6 +207,14 @@ def compare_chat(encode):
             "bare": prompts + replies, "teamstaq": prompts + replies + extra}
 
 
+def intake_tokens(encode):
+    """Count one compact, successful intake reply. No remote tracker access."""
+    args = Namespace(kind=["code"], complexity="routine", card="APP-123", verified=True)
+    with patch.object(workflow, "read_preferences", return_value={"tracker": "linear"}):
+        reply = workflow.intake(ROOT, {"issues": []}, preferences.PRESETS["full-studio"], args)
+    return len(encode(json.dumps(reply, separators=(",", ":"))))
+
+
 if __name__ == "__main__":
     import tiktoken
     encode = tiktoken.get_encoding("o200k_base").encode_ordinary
@@ -211,5 +222,5 @@ if __name__ == "__main__":
         print(json.dumps(compare_chat(encode), indent=2))
         sys.exit()
     rows = benchmark(encode)
-    print(json.dumps({"stages": rows, "total": {k: sum(r[k] for r in rows)
+    print(json.dumps({"stages": rows, "intakeTokens": intake_tokens(encode), "total": {k: sum(r[k] for r in rows)
                                                for k in ("manual", "teamstaq", "returning", "decisions")}}, indent=2))

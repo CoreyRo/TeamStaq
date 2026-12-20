@@ -40,7 +40,7 @@ Confirm the installed runtime's doctor command reports initialized as true. When
 
 Leave disabled integrations idle. With GitHub off, use local Git as needed and skip GitHub project actions, sync, and PRs. With dashboard off, skip dashboard generation and reporting. Use direct source search or local literal search when GraphRAG is deferred, pending, or blocked. A saved selection establishes my workflow preference. The explicit Yes authorizes eligible QA merges only. Get separate authorization for other remote project actions, provider setup, data disclosure, or possible cost. Leave credentials to me.
 
-Follow the installed AGENTS.md and any TeamStaq companion within project overrides.
+Follow the installed AGENTS.md and any TeamStaq companion within project overrides. Apply them in this chat now. Require doctor routing.checked after configuration. Before substantive work run kit.py intake and resolve blockers.
 Load context-efficiency only with context, slice-planning only with planning and
 pause-resume for interrupted work. Keep mutable context in approved local state.
 Apply only enabled procedures. Leave disabled responsibilities to the owner. Honor holds. PM never tests. Reuse verified coverage and preserve mandatory gates.

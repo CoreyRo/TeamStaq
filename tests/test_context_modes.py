@@ -32,6 +32,7 @@ class ModeContextTests(unittest.TestCase):
             "notes.md": "Optional orange details.",
             context.compiler.CLOSE: "Orange legacy closure.",
         }
+        sources[".agents/skills/project-knowledge/SKILL.md"] = "Find source decisions."
         for name in ("context-efficiency", "department-delegation", "verification-evidence",
                      "slice-operations", "slice-planning", "board-reconciliation"):
             sources[f".agents/skills/{name}/SKILL.md"] = f"Orange legacy {name}."
@@ -50,6 +51,15 @@ class ModeContextTests(unittest.TestCase):
     def configure(self, mode, **extras):
         choices = {key: options[0] for key, options in preferences.CHOICES.items()}
         (self.directory / "preferences.json").write_text(json.dumps(dict(choices, mode=mode, **extras)))
+
+    def test_intake_and_research_load_only_enabled_procedures(self):
+        for operation, skill in (("assignment_intake", "department-delegation"),
+                                 ("research", "project-knowledge"), ("docs", "project-knowledge")):
+            args = dict(self.args, operation=operation)
+            self.configure("orchestrator")
+            self.assertIn(skill, context.query(self.root, "get_context", args, readonly=False)["mandatoryIds"])
+            self.configure("custom", features=["context"])
+            self.assertNotIn(skill, context.query(self.root, "get_context", args, readonly=False)["mandatoryIds"])
 
     def test_mode_change_invalidates_cache_for_mcp(self):
         original = context.query(self.root, "get_context", self.args, readonly=False)

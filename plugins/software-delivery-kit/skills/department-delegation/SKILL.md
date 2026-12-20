@@ -5,18 +5,18 @@ description: Assign scoped software work to functional owners and route evidence
 
 # Direct specialist delegation
 
-One Coordinator owns scope, architecture and sequencing. Assign specialists directly from one shared pool. Exclude the Coordinator from the count. Workers never delegate. Honor holds, approvals and mandatory checks.
+Coordinator owns scope, architecture, sequencing, integration and verification. Honor holds, approvals and gates. Workers never delegate.
 
-Check mode first. Orchestrator takes owner-ready tasks and returns changes, smoke evidence and gaps. Custom applies only enabled stages. Without planning use the brief, without Kanban use task IDs, without orchestration work locally. Coordinator receives status when PM is disabled. Report skipped smoke. Owner handles disabled QA, PRs and release.
+Run `kit.py intake KIND [--card ID --verified]` before work and scope changes. Attest live scope, links, dependencies and holds first. Resolve blockers. Without runtime check manually. Disabled planning: owner brief. No Kanban: task IDs. No orchestration: execute locally. No PM: report to Coordinator. Report smoke evidence or gaps.
 
-Route enabled stages directly or relay host events. PM never tests.
+Use enabled stages and host events. PM never tests.
 
-- Coordinator → PM: every owner instruction. With Kanban wait for verified IDs and applicable [slice links](../slice-planning/SKILL.md) before implementation.
+- Coordinator → PM: every instruction. With Kanban verify IDs and [links](../slice-planning/SKILL.md) before execution.
 - Specialist → PM: `<ID> In progress` when work starts. For non-testable completion include evidence.
 - Testable completion → independent QA only: [verified smoke](../verification-evidence/SKILL.md), changes and gaps.
-- QA → PM: `<ID> In review` immediately, then `<ID> Pass|Fail <evidence link>`. After failure send defects directly to the responsible specialist.
-- PM updates cards and release notes. After readback batch only changed IDs and verified statuses to Coordinator. Escalate decisions and blockers separately. No routine QA copies.
+- QA → PM: immediate `<ID> In review`, then `<ID> Pass|Fail <evidence link>`. Return defects directly to specialist.
+- PM updates cards/release notes. Read back, batch only changed IDs/statuses to Coordinator. Escalate blockers/decisions separately. No routine QA copies.
 
-Dispatch ready independent work within host limits. [Normal Work](../normal-work/SKILL.md) caps concurrency at 10. Explicit [Swarm](../swarm/SKILL.md) raises it to 30 until assignment end. Include [optimization](../optimization-coordinator/SKILL.md) in that total. Reuse [delta briefs](../context-efficiency/SKILL.md). Give role, ID, outcome, inputs, boundaries, preferences, checks and handoff. One writer per path or resource.
+Parallelize independent outputs before shared integration. One writer per resource. Load relevant host skills. Set lowest capable allowed model/effort explicitly. Economy for extraction/admin, standard for routine work, hard for complex reasoning, critical only for high risk. Keep Coordinator model. Exclude it from [Normal Work](../normal-work/SKILL.md) 10 or explicit [Swarm](../swarm/SKILL.md) 30 throughout. Include [optimization](../optimization-coordinator/SKILL.md). Honor lower limits. Send ID, owner, outcome, inputs, bounds, checks and handoff then [deltas](../context-efficiency/SKILL.md).
 
-Track owner, state, dependencies, claims and next action per card. Confirm launches, completions and releases by event. Update only affected claims. Preserve holds and unrelated work. [Reconcile stale claims](../pause-resume/SKILL.md) before reassignment. Advance ready work without polling or quotas.
+Track owner, status, dependencies, claims and next action. Verify launches, completion and release by event. [Reconcile](../pause-resume/SKILL.md) before reassignment. Preserve holds. No polling or quotas.

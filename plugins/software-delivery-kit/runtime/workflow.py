@@ -6,7 +6,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from preferences import enabled_features
+from preferences import enabled_features, read_preferences
 import policy
 from storage import initialized, locked_state, read_state
 
@@ -14,6 +14,88 @@ STATUSES = ("backlog", "ready", "in_progress", "review", "done", "blocked")
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}")
 MAX_ROWS = 200
 MAX_TEXT = 4000
+
+# Relative tiers, resolved against owner policy and the models the host exposes.
+ROUTES = {
+    "mechanical": ("economy", None),
+    "admin": ("economy", "project-administration"),
+    "research": ("standard", "project-knowledge"),
+    "docs": ("standard", "project-knowledge"),
+    "code": ("standard", "verification-evidence"),
+    "review": ("standard", "verification-evidence"),
+    "design": ("standard", "slice-planning"),
+}
+
+
+def route(features, kinds, complexity="routine"):
+    skills = []
+    if "orchestration" in features:
+        skills.append("department-delegation")
+    if "context" in features:
+        skills.append("context-efficiency")
+    requires = {"project-knowledge": {"knowledge"}, "slice-planning": {"planning"},
+                "verification-evidence": {"qa", "smoke"}}
+    outputs = []
+    for kind in kinds:
+        tier, skill = ROUTES[kind]
+        if skill and skill not in skills and (skill not in requires or requires[skill].intersection(features)):
+            skills.append(skill)
+        outputs.append({"kind": kind, "tier": tier if complexity == "routine" else complexity,
+                        "effort": "low" if complexity == "routine" else "medium"})
+    return {"executor": "specialist" if "orchestration" in features else "local",
+            "outputs": outputs, "skills": skills}
+
+
+def intake(root, state, features, args):
+    result = route(features, args.kind, args.complexity)
+    scope = args.card
+    if "kanban" not in features:
+        if scope or args.verified:
+            raise ValueError("Kanban disabled. Use the owner brief.")
+        return dict(result, ready=True)
+    settings = read_preferences(root / ".delivery-kit/preferences.json")
+    tracker = settings["tracker"] if settings else "unconfigured"
+    result.update(ready=False, tracker=tracker, intake="pm" if "pm" in features else "owner")
+    if not scope or not ID.fullmatch(scope):
+        return dict(result, need="verified card ID")
+    if not settings:
+        return dict(result, need="configure tracker")
+    # Local state is a cache. Never treat an external ID or cached row as live confirmation.
+    if not args.verified:
+        return dict(result, need="confirm scope, links, dependencies and holds on approved tracker")
+    if tracker == "markdown":
+        import instructions
+        board = (instructions.read(root / "TEAMSTAQ-CARDS.md") or "").replace("\r\n", "\n")
+        heading = rf"^#{{2,3}}[ \t]+(?:{re.escape(scope)}|\[{re.escape(scope)}\])(?=[ \t]|$)"
+        matches = list(re.finditer(heading, board, re.MULTILINE))
+        if len(matches) != 1:
+            return dict(result, need="one matching Markdown card")
+        section = re.split(r"^#{1,3}\s", board[matches[0].end():], maxsplit=1, flags=re.MULTILINE)[0]
+        statuses = re.findall(r"^- Status:[ \t]*(\S+)[ \t]*$", section, re.MULTILINE)
+        if len(statuses) != 1 or statuses[0] not in ("ready", "in_progress", "review"):
+            return dict(result, need="ready Markdown card")
+    if any(row["id"] == scope for row in state["issues"]):
+        require_released(state, scope)
+        card = get_card(state, scope)
+        if card["status"] in ("blocked", "done") or any(
+                get_card(state, dep)["status"] != "done" for dep in card.get("blockedBy", [])):
+            return dict(result, need="reconcile blocked or closed card")
+    elif state.get("coordination", {}).get("checkpoints", {}).get(scope, {}).get("holds"):
+        return dict(result, need="resolve explicit hold")
+    return dict(result, ready=True, card=scope)
+
+
+def check_routing(root):
+    features = enabled_features(root)
+    sample = argparse.Namespace(kind=["research", "research", "docs"], complexity="routine",
+                                card=None, verified=False)
+    result = intake(root, {"issues": []}, features, sample)
+    if (result["ready"] != ("kanban" not in features)
+            or result["executor"] != ("specialist" if "orchestration" in features else "local")
+            or [item["tier"] for item in result["outputs"]] != ["standard"] * 3
+            or route(features, ["mechanical"])["outputs"][0]["tier"] != "economy"):
+        raise ValueError("Unexpected intake routing")
+    return {"checked": True}
 
 
 def require_feature(features, name):
@@ -273,6 +355,10 @@ def _claim(root, state, args, features):
         assign_task(state, scope, features, roles)
     else:
         require_feature(features, "kanban")
+        if read_preferences(root / ".delivery-kit/preferences.json"):
+            decision = intake(root, state, features, args)
+            if not decision["ready"]:
+                raise ValueError(decision["need"] + " before claiming work (--verified).")
         get_card(state, scope)
         if "planning" in features:
             require_milestone(state, scope)
@@ -299,7 +385,7 @@ def _claim(root, state, args, features):
     state["workers"] = [row for row in state["workers"] if row["id"] != args.id]
     state["workers"].append(worker)
     event(state, "worker_claimed", scope, worker=args.id)
-    return worker
+    return dict(worker, routing=route(features, args.kind, args.complexity))
 
 
 def _worker_update(root, state, args, features):
@@ -379,6 +465,12 @@ def summary(state):
 
 
 def register(parsers):
+    check = parsers.add_parser("intake", help="Check assignment routing before execution")
+    check.add_argument("kind", choices=tuple(ROUTES), nargs="+")
+    check.add_argument("--complexity", choices=("routine", "hard", "critical"), default="routine")
+    check.add_argument("--card")
+    check.add_argument("--verified", action="store_true",
+                       help="Attest live approved tracker scope, links, dependencies and holds were checked")
     for name, help_text in (
         ("status", "summarize the local tracker"),
         ("activity", "show recent activity and claims"),
@@ -415,6 +507,9 @@ def register(parsers):
     workers = parsers.add_parser("worker", help="reserve and release work").add_subparsers(dest="action", required=True)
     claim = workers.add_parser("claim")
     claim.add_argument("id")
+    claim.add_argument("--verified", action="store_true", help="Confirm live tracker check for this card")
+    claim.add_argument("--kind", choices=tuple(ROUTES), nargs="+", default=["code"])
+    claim.add_argument("--complexity", choices=("routine", "hard", "critical"), default="routine")
     claim.add_argument("--department", help="Optional specialist role for feature checks")
     claim.add_argument("--staffing", default="normal", choices=("normal", "swarm"))
     claim.add_argument("--swarm-authorized", action="store_true",
@@ -433,6 +528,10 @@ def register(parsers):
 
 def execute(root, args):
     features = enabled_features(root)
+    if args.command == "intake":
+        if not initialized(root):
+            raise ValueError("Initialize the project first.")
+        return intake(root, read_state(root), features, args)
     if args.command in ("card", "status", "packet", "start"):
         require_feature(features, "kanban")
     if args.command == "start":

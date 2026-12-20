@@ -5,15 +5,13 @@ description: Route “Install TeamStaq”, “Update TeamStaq” and “Optimize
 
 # Project administration
 
-Use this skill when asked to establish project operations, onboard an existing project, or reconcile delivery records. Start with the requested outcome, explicit approvals and pauses, and the smallest set of existing records that establishes their state.
+Use for project operations, onboarding and record reconciliation. Start with [intake](../department-delegation/SKILL.md), outcome, approvals, holds and current records. Administer enabled responsibilities only. When Kanban is disabled preserve boards and skip tracker reads, writes and card prerequisites.
 
-Only administer enabled responsibilities. When Kanban is disabled, preserve existing boards and skip tracker reads, writes and card prerequisites. Use [board reconciliation](../board-reconciliation/SKILL.md) for scoped tracker assessment, and [direct routing](../department-delegation/SKILL.md) for status receipts.
-
-1. Inventory existing sources and owners before creating anything. Map requirements and decisions to product records, outcomes to the roadmap, task status and dependencies to the tracker, implementation to versioned code and verification to evidence records.
-2. Fill gaps within the request. Read `.delivery-kit/preferences.json` on resume. With `tracker=markdown`, use the root `TEAMSTAQ-CARDS.md` as the source of truth through [Markdown Kanban](../markdown-kanban/SKILL.md). With `tracker=linear`, use the explicitly approved Linear project and treat local exports as derived records. Assign accountability only when an owner has been designated.
-3. Follow [slice planning](../slice-planning/SKILL.md) for parent, milestone and child relationships. PM administers the approved tracker and records QA verdict links on cards and release notes. Only administer enabled responsibilities. When Kanban is disabled, preserve existing boards and skip tracker reads, writes and card prerequisites. Use [board reconciliation](../board-reconciliation/SKILL.md) to resolve gaps and [direct routing](../department-delegation/SKILL.md) for verified events. Record explicit project owner opt-in to [QA merge](../slice-operations/SKILL.md), its scope, restrictions or revocation. Respect the saved preferences, connector permissions and review/release controls.
-4. For authorized connector writes, confirm the integration is enabled and identify the owning destination, audience and stable record key. Share only evidence summaries and links approved for that audience. Connector approval does not authorize disclosure of private or other-project evidence. Omit unapproved details and links. Read the destination first and post the intended change once. Read back from the same destination to verify the result. If a write times out or its result is unclear, reconcile the destination before retrying so the same update is applied only once. During an opt-out, use the approved local record where applicable and skip calls to the disabled integration. Re-enabling an integration requires separate authorization to publish any earlier updates. Summaries should reflect owning sources.
-5. Close with the outcome, evidence, open decisions, current approvals, and any remaining pause. Record only work the user asked to track.
+1. Inventory sources and designated owners before filling authorized gaps. Map decisions to product records, outcomes to roadmap, status and dependencies to tracker, implementation to code and verification to evidence.
+2. Read `.delivery-kit/preferences.json` on resume. With `tracker=markdown`, use root `TEAMSTAQ-CARDS.md` via [Markdown Kanban](../markdown-kanban/SKILL.md). With `tracker=linear`, use the approved Linear project, treating exports as derived. Apply [slice planning](../slice-planning/SKILL.md) for relationships when enabled. PM records QA verdict links on cards and release notes. Use [board reconciliation](../board-reconciliation/SKILL.md) and [direct routing](../department-delegation/SKILL.md).
+3. Record explicit owner opt-in to [QA merge](../slice-operations/SKILL.md), scope, restrictions and revocation. Respect saved preferences, connector permissions and review/release controls.
+4. Before authorized connector writes confirm enabled integration, destination, audience and stable key. Share only approved details and links for that audience. Read first, post once, verify readback; reconcile uncertain writes before retrying. During opt-out use approved local records and skip disabled calls. Obtain separate authorization to publish past updates on re-enable.
+5. Close with outcome, evidence, open decisions, approvals and remaining pauses. Record requested work only.
 
 ## Project lifecycle
 
@@ -35,6 +33,6 @@ Before setup, collect the setup choices together using the delivery-kit-setup sk
 
 ### Refresh active work
 
-At a safe checkpoint review changed instructions against active scope and holds. Give returning specialists only relevant changes through [scoped briefs](../context-efficiency/SKILL.md). Supply current role instructions to fresh workers when needed. Preserve unfinished work and defer paused tasks. Ignore historical chat mappings. Do not contact old chats or require worker refresh acknowledgments.
+At a safe checkpoint reassess changed scope, instructions, ownership and holds. Reuse current verified records and pass only relevant changes to returning specialists through [scoped briefs](../context-efficiency/SKILL.md). Supply current role instructions to fresh workers. Preserve unfinished and paused work. Ignore historical chat mappings and skip old-chat contacts or refresh acknowledgments.
 
 For **Export filtered orders as CSV**, keep the choice of CSV fields and filters in the product record and track delivery under `EXPORT-01`. A request to plan the export authorizes preparing its delivery records within the granted scope. Preserve the implementation pause until the slice is approved to start.
