@@ -77,6 +77,8 @@ Open your project in Codex and paste this into your **⭐ Coordinator** chat.
 Act as my ⭐ Coordinator in this chat. Read https://github.com/CoreyRo/TeamStaq/blob/main/INSTALL.md and ask for the workflow mode, any Custom features and six setup choices in one prompt. Then set up this project with my choices, preserve existing files, and verify setup.
 ```
 
+With MCP enabled, ask the Coordinator to [verify MCP in this chat](INSTALL.md#verify-mcp-in-codex) after setup or updates. If tools remain missing or stale after reconnecting, save work, fully quit and restart Codex, reopen the same project and chat, then say **verify MCP**.
+
 Python 3.10+ · Local Markdown or Linear · QA merging off by default · Release requires separate approval.
 
 [Install](INSTALL.md) · [Update](INSTALL.md#update-teamstaq) · [Workflow guide](WORKFLOW.md) · [Skills](WORKFLOW.md#operating-skills) · [Templates](WORKFLOW.md#copyable-templates) · [Context and MCP](RUNTIME.md) · [Codex plugin](plugins/software-delivery-kit)

@@ -11,6 +11,8 @@ Replace bracketed placeholders and remove this instruction after adapting the fi
 
 ## Authorization and work
 
+- After installation, upgrades or enabling MCP, follow the project-administration live MCP check in this Coordinator chat. Preserve holds.
+
 - Before substantive research, docs or implementation and on scope change, the Coordinator runs `python -B .delivery-kit/runtime/kit.py intake KIND`. With Kanban add `--card ID --verified` only after live checks. Resolve blockers first. Load relevant skills only. With orchestration assign independent outputs to the lowest capable allowed models.
 
 - Follow the project-administration skill for TeamStaq setup, updates, optimization and Coordinator continuity. Preserve active work, domain rules and holds.

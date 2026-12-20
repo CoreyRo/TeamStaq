@@ -73,7 +73,9 @@ def _mcp(root, settings):
                     and args[-4:] == [str(runtime), "--root", str(root), "mcp"]
                     and runtime.is_file()) else "check-launch"
     return dict(configuration=status, reachable=None,
-                next="Verify a read-only tool call from the approved host. Use local CLI if unavailable.")
+                next="Check get_index_health in the actual Coordinator chat and compare connectionId with "
+                     "doctor --chat-id. If tools stay missing or stale after reconnect, fully quit and "
+                     "restart Codex, reopen the same chat and retry. CLI alone cannot verify chat access.")
 
 
 def health(root):

@@ -536,7 +536,10 @@ def _setup(source, target, *, files, runtime, dry_run, no_mcp=False, demo=False)
     if no_mcp:
         print("TeamStaq runtime is ready. Project MCP configuration was skipped.")
     else:
-        print("TeamStaq runtime and project MCP configuration are ready.")
+        print("TeamStaq runtime installed. MCP configured, chat access unverified. After saving MCP on, "
+              "follow project-administration's live MCP check in the Coordinator chat. Call get_index_health "
+              "and compare connectionId using kit.py doctor --chat-id ID. If tools remain missing or stale "
+              "after reconnect, fully quit and restart Codex, reopen this same chat and say 'verify MCP'.")
     star = "\u2b50"
     try:
         star.encode(sys.stdout.encoding or "utf-8")
