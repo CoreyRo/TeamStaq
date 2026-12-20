@@ -181,7 +181,7 @@ def mcp(root):
             result = {
                 "protocolVersion": requested if requested in PROTOCOLS else PROTOCOLS[-1],
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "teamstaq", "version": "1.7.0"},
+                "serverInfo": {"name": "teamstaq", "version": "1.7.1"},
             }
         elif method == "ping":
             result = {}

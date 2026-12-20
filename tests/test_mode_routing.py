@@ -78,6 +78,21 @@ class ModeRoutingTests(unittest.TestCase):
         self.assertTrue(self.cli("intake", "docs", *flags)["ready"])
         self.assertEqual(self.cli(*claim, *flags, "--kind", "docs")["status"], "active")
 
+    def test_custom_planning_and_kanban_are_independent(self):
+        for planning in (False, True):
+            for kanban in (False, True):
+                features = ["orchestration"] + (["planning"] if planning else []) + (["kanban"] if kanban else [])
+                self.configure(mode="custom", features=features, tracker="linear")
+                with redirect_stdout(io.StringIO()) as output:
+                    code = kit.main(["--root", str(self.root), "intake", "design"])
+                plan = json.loads(output.getvalue())
+                self.assertEqual(code, 2 if kanban else 0)
+                self.assertEqual(plan["ready"], not kanban)
+                self.assertEqual("slice-planning" in plan["skills"], planning)
+                if kanban:
+                    self.assertEqual(plan["intake"], "owner")
+                    self.assertTrue(self.cli("intake", "design", "--card", "A-1", "--verified")["ready"])
+
     def test_direct_task_preserves_ownership_and_returns_smoke_to_owner(self):
         self.task()
         self.cli("coordination", "assign", "T", "--owner", "Engineering", "--next", "Fix")

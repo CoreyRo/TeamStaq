@@ -18,16 +18,16 @@ Same app or game, same coding budget. A casual user asks Astra to handle plannin
 
 | Estimated project tokens | Plain Astra | TeamStaq · high reuse | With fewer handoffs | Total saved vs. Astra with fewer handoffs |
 | --- | ---: | ---: | ---: | ---: |
-| Mature app · 100 tasks | 5,200,000 | 3,609,000 | 3,586,500 | **1,613,500 (31.0%)** |
-| Large game · 250 tasks | 19,200,000 | 11,722,500 | 11,660,000 | **7,540,000 (39.3%)** |
+| Mature app · 100 tasks | 5,200,000 | 3,606,800 | 3,584,300 | **1,615,700 (31.1%)** |
+| Large game · 250 tasks | 19,200,000 | 11,717,000 | 11,654,500 | **7,545,500 (39.3%)** |
 
-<sub>The last two columns assume one Coordinator cuts the remaining session recovery budget by 25%. This is a projection. Both TeamStaq scenarios use 3,890 tokens per task for instructions and intake. If TeamStaq avoids half the projected repetition and rework, savings fall to **11.6% for the app** and **16.9% for the game**. Small tasks can cost more. [See the budgets, estimated reprompts and assumptions](BENCHMARKS.md#project-cost-assumptions).</sub>
+<sub>The last two columns assume one Coordinator cuts the remaining session recovery budget by 25%. This is a projection. Both TeamStaq scenarios use 3,868 tokens per task for instructions and intake. If TeamStaq avoids half the projected repetition and rework, savings fall to **11.6% for the app** and **17.0% for the game**. Small tasks can cost more. [See the budgets, estimated reprompts and assumptions](BENCHMARKS.md#project-cost-assumptions).</sub>
 
 ## Measured benchmarks
 
 | What we measured | Baseline | Optimized | Fewer tokens |
 | --- | ---: | ---: | ---: |
-| Six workflow stages · fresh agents vs. returning agents with verified handoffs | 7,161 | 3,832 | **46.5%** |
+| Six workflow stages · fresh agents vs. returning agents with verified handoffs | 7,142 | 3,810 | **46.7%** |
 | Four knowledge lookups · routed files vs. SQLite search | 551 | 277 | **49.7%** |
 | Five targeted SQLite lookups · full passages vs. [adaptive excerpts](BENCHMARKS.md#adaptive-knowledge-lookup) | 5,726 | 5,473 | **4.4%** |
 

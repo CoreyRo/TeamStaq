@@ -7,8 +7,8 @@ description: Plan coherent milestones, vertical software slices, acceptance crit
 
 Use this procedure only when `planning` is enabled. Leave disabled work to the owner.
 
-Before substantive research, documentation or implementation, determine the owner-authorized outcome through [intake](../department-delegation/SKILL.md). Coordinator owns milestones, slices, scope and sequencing. Use the lowest capable model and effort within owner settings.
+Confirm authorized outcomes through [intake](../department-delegation/SKILL.md) before execution. Coordinator owns milestones, slices, scope and sequencing. Use the lowest capable allowed model and effort.
 
 Define the normal entry point, exclusions, failure cases, observable acceptance and release gates. Group coherent outcomes under milestones with completion criteria and split independent deliverables even when they feed one shared index. Give each child an owner, exclusive resources, dependencies and checks. Reassess changed scope without dropping earlier commitments.
 
-With Kanban enabled, PM searches existing coverage, creates only gaps and reads back links for parents and children. Without Kanban use the task brief. Return ambiguous grouping to Coordinator. Require a coherent parent and milestone before [dispatch](../department-delegation/SKILL.md). Preserve holds and avoid catch-all slices or orphan work.
+Without Kanban use the brief. With Kanban, enabled PM checks coverage, creates only gaps and verifies parent, child and milestone links before dispatch. Without PM require owner-verified links. Escalate ambiguity to Coordinator. Preserve holds. No catch-all or orphan cards.
