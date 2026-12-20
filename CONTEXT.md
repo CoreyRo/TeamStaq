@@ -90,7 +90,7 @@ After a full `get_context` response, the same worker can supply `kernelReceipt` 
 
 ### Current instruction delivery
 
-Run `python -B scripts/benchmark_login.py` with `tiktoken` and the `o200k_base` vocabulary. Across six stages, fresh workers received 7,161 passage tokens. Returning workers received 5,571. With three verified stage decisions they received 3,832, a 46.5% reduction from fresh workers. The script also reports 9,467 tokens for carrying prior procedures forward manually. That column models a specific handoff habit. It does not represent an average chat user.
+Run `python -B scripts/benchmark_login.py` with `tiktoken` and the `o200k_base` vocabulary. Across six stages, fresh workers received 7,142 passage tokens. Returning workers received 5,552. With three verified stage decisions they received 3,810, a 46.7% reduction from fresh workers. The script also reports 9,338 tokens for carrying prior procedures forward manually. That column models a specific handoff habit. It does not represent an average chat user.
 
 For [retrieval results](BENCHMARKS.md#measured-context-retrieval), add `--tokens` to the context benchmark. The two fixtures measure different work and their savings overlap.
 
