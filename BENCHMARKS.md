@@ -6,18 +6,30 @@
 
 Imagine a nontechnical project manager asking Astra to plan features, make cards, implement them, test the result and prepare release notes. In plain chat, the user brings the backlog, decisions and test results into each session by hand. There are no standing project instructions, MCP tools, retrieval system or agent workflow. With TeamStaq Full Studio the same user requests the same deliverables and uses returning workers, scoped retrieval and verified handoffs.
 
-The optimized scenario budgets **3,912 instruction passage tokens per task**, extrapolating one [synthetic six-stage workflow](#measured-instruction-reuse) to each task. This is the only measured input. All other budgets are estimates, including how much rework, duplicate QA and context sharing TeamStaq prevents. We held implementation costs equal. Neither project was run end to end. Tool metadata, machine time and billing are outside this comparison.
+The high-reuse scenario budgets **3,912 instruction passage tokens per task**, extrapolating one [synthetic six-stage workflow](#measured-instruction-reuse) to each task. This is the only measured input. All other budgets are estimates, including how much rework, duplicate QA and context sharing TeamStaq prevents. We held implementation costs equal. Neither project was run end to end. Tool metadata, machine time and billing are outside this comparison.
 
-| Estimated project totals | Casual user in plain Astra | Optimized TeamStaq | Tokens saved |
-| --- | ---: | ---: | ---: |
-| Mature app · 100 tasks | 5,200,000 | 3,611,200 | **1,588,800 (30.6%)** |
-| Large game · 250 tasks | 19,200,000 | 11,728,000 | **7,472,000 (38.9%)** |
+| Estimated project tokens | Plain Astra | TeamStaq · high reuse | With fewer handoffs | Total saved vs. Astra with fewer handoffs |
+| --- | ---: | ---: | ---: | ---: |
+| Mature app · 100 tasks | 5,200,000 | 3,611,200 | 3,588,700 | **1,611,300 (31.0%)** |
+| Large game · 250 tasks | 19,200,000 | 11,728,000 | 11,665,500 | **7,534,500 (39.2%)** |
+
+### What could fewer handoffs save?
+
+The budgets below already assume one Coordinator and high reuse. The last two columns above explore what happens if keeping decisions in one chat also eliminates one in four equally costly session recaps still in those budgets. We have no observed recap rate, so 25% is an illustrative assumption. If those recaps are already gone, use the high-reuse totals.
+
+| Share of remaining recovery work avoided | Extra app tokens saved | App savings vs. Astra | Extra game tokens saved | Game savings vs. Astra |
+| --- | ---: | ---: | ---: | ---: |
+| 0% | 0 | 30.6% | 0 | 38.9% |
+| 25% | 22,500 | 31.0% | 62,500 | 39.2% |
+| 50% | 45,000 | 31.4% | 125,000 | 39.6% |
+
+Only the 90,000 app and 250,000 game recovery budgets change. Instruction reuse, repeated explanations, coding, corrections and QA stay fixed. The detailed tables use the 0% row.
 
 ### Mature application · 100 tasks
 
 An existing web and mobile application spans authentication, messaging, notifications, payments and administration. Several milestones require changes across clients and shared services.
 
-| Estimated token use | Casual user in plain Astra | Optimized TeamStaq |
+| Estimated token use | Casual user in plain Astra | TeamStaq with high reuse |
 | --- | ---: | ---: |
 | Planning and backlog management | 180,000 | 110,000 |
 | Project context retrieval | 650,000 | 220,000 |
@@ -35,7 +47,7 @@ An existing web and mobile application spans authentication, messaging, notifica
 
 A Unity team develops combat, inventory, crafting, AI, progression, saves, UI and audio across multiple releases. The model assumes the team can reuse earlier decisions and verification evidence when the relevant inputs stay unchanged.
 
-| Estimated token use | Casual user in plain Astra | Optimized TeamStaq |
+| Estimated token use | Casual user in plain Astra | TeamStaq with high reuse |
 | --- | ---: | ---: |
 | Architecture and planning | 600,000 | 350,000 |
 | Codebase and project knowledge | 2,800,000 | 850,000 |
@@ -73,15 +85,15 @@ These are consequences of assumed budgets, **not measured accuracy or typical us
 
 ### When does the extra work pay off?
 
-The tables assume 19,800 tokens of avoided work per application task and 33,800 per game task before instruction overhead. Subtract the instruction cost from the work avoided. For example, avoiding 3,000 tokens while adding 3,912 costs **912 extra tokens**.
+Each modeled task includes all six stages, from planning through closure. The budgets assume TeamStaq avoids 19,800 tokens per app task and 33,800 per game task before instruction costs. The “half” columns assume half as much work is avoided while charging the full instruction cost. Below 3,912 tokens of avoided work, even high reuse costs more than plain chat.
 
-| Instruction delivery per modeled task | Passage tokens | Application savings | Game savings |
-| --- | ---: | ---: | ---: |
-| Fresh workers | 7,370 | 23.9% | 34.4% |
-| Returning workers | 5,663 | 27.2% | 36.6% |
-| Returning workers with eligible decisions | 3,912 | 30.6% | 38.9% |
+| Instruction delivery | Tokens per task | App · full savings assumption | App · half | Game · full savings assumption | Game · half |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fresh workers | 7,370 | 23.9% | 4.9% | 34.4% | 12.4% |
+| Returning workers | 5,663 | 27.2% | 8.1% | 36.6% | 14.6% |
+| Returning workers with eligible decisions | 3,912 | 30.6% | 11.5% | 38.9% | 16.9% |
 
-If only half the assumed work is avoided, even the high-reuse case drops to **11.1%** for the application and **16.6%** for the game. The two benchmark reductions above cannot be added together.
+For example, at half the assumed benefit, the app saves (9,900 − 3,912) × 100 = **598,800 tokens**. The game saves (16,900 − 3,912) × 250 = **3,247,000 tokens**. The headline totals already include instruction reuse. Adding the retrieval and instruction percentages would double-count savings.
 
 ## Measured instruction reuse
 
