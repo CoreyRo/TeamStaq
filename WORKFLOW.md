@@ -8,7 +8,7 @@
 
 **Orchestrator** is for teams with their own backlog, QA process and pull requests. Give TeamStaq a ready task, acceptance criteria and any constraints. It coordinates developers, runs focused smoke checks and returns changes, evidence and gaps to you. You skip the extra planning and release handoffs.
 
-**Custom** lets you pick responsibilities individually. For example, keep planning, Kanban and releases in your existing tools while TeamStaq coordinates development and independent QA.
+**Custom** lets you choose which workflow stages TeamStaq handles. For example, keep planning, Kanban and releases in your existing tools while TeamStaq coordinates development and independent QA.
 
 | Capability | Standard Codex | Full Studio | Orchestrator | Custom |
 | --- | :---: | :---: | :---: | :---: |
@@ -16,16 +16,16 @@
 | Draft a plan or task list on request | ✅ | ✅ | ✅ | ✅ |
 | Delegate parallel work on supported hosts | ✅ | ✅ | ✅ | ✅ |
 | Manage milestones and break goals into slices | | ✅ | | Optional |
-| Assign a project manager to coordinate status | | ✅ | | Optional |
+| Track project status, blockers and handoffs | | ✅ | | Optional |
 | Maintain a Markdown or Linear Kanban board | | ✅ | | Optional |
-| Assign specialists directly and track ownership | | ✅ | ✅ | Optional |
+| Delegate tasks directly and track ownership | | ✅ | ✅ | Optional |
 | Reuse workers and send only changes on follow-up | | ✅ | ✅ | Optional |
 | Require developer smoke checks before handoff | | ✅ | ✅ | Optional |
 | Route remaining checks to independent QA | | ✅ | | Optional |
 | Coordinate regression after slice completion | | ✅ | | Optional |
 | Prepare milestone builds, PRs and release notes | | ✅ | | Optional |
 | Maintain an indexed project knowledge base | | ✅ | ✅ | Optional |
-| Select instructions by role and task | | ✅ | ✅ | Optional |
+| Load relevant instructions for each task | | ✅ | ✅ | Optional |
 
 A checkmark means included. A blank means you manage that step yourself. The first three rows describe [Codex capabilities](https://developers.openai.com/codex/cli/features/). The remaining rows describe the ongoing TeamStaq workflow. Standard Codex here assumes no added project workflow. Available tools and permissions still apply.
 
@@ -35,7 +35,7 @@ A checkmark means included. A blank means you manage that step yourself. The fir
 - **Orchestrator** — “Implement the attached inventory task, run focused checks and send me the diff and evidence. I’ll handle the PR.”
 - **Custom** — “Keep my board and release process. Coordinate developers and QA, and use project knowledge and targeted context.”
 
-[Set or change your mode](INSTALL.md#workflow-modes). The mode controls responsibilities. Normal Work and Swarm control staffing. Enabling a feature never grants permission to merge, publish or deploy.
+[Set or change your mode](INSTALL.md#workflow-modes). Workflow mode selects the stages TeamStaq handles. Normal Work and Swarm set the total number of concurrent subagents. Enabling a feature never grants permission to merge, publish or deploy.
 
 ## Start with Codex
 
@@ -85,7 +85,7 @@ Yes. Full Studio supports project-local Markdown cards or an approved Linear pro
 
 ### Can I coordinate multiple Codex agents without giving them merge access?
 
-Yes. The primary Coordinator [assigns specialists directly](CONTINUITY.md) for independent work as needed. Keep QA independent and QA merging off. Parallel work depends on your host’s capacity. [Normal Work and Swarm](CAPACITY.md) set staffing limits independently of workflow mode.
+Yes. The primary Coordinator [assigns work directly to temporary subagents](CONTINUITY.md) for independent work as needed. Keep QA independent and QA merging off. Parallel work depends on your host’s capacity. [Normal Work and Swarm](CAPACITY.md) set concurrency limits independently of workflow mode.
 
 ### How does TeamStaq remember project decisions between Codex sessions?
 
@@ -109,7 +109,7 @@ If the project does not yet have the `teamstaq-update` skill, bootstrap it in th
 Fetch and read https://github.com/CoreyRo/TeamStaq/blob/main/.agents/skills/teamstaq-update/SKILL.md, then follow it to update TeamStaq in this project. Preserve local edits and verify the result.
 ```
 
-One pool covers every specialist role, excluding the Coordinator. Normal Work permits up to 10 concurrent workers. Explicitly requested Swarm permits up to 30 for the entire assignment. Host capacity and project rules can reduce these limits. If the limit is unset, Codex chooses its own default. [Worker capacity](CAPACITY.md) · [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
+All temporary subagents count toward one limit. The Coordinator is excluded. Normal Work permits up to 10 concurrent workers. Explicitly requested Swarm permits up to 30 for the entire assignment. Host capacity and project rules can reduce these limits. If the limit is unset, Codex chooses its own default. [Worker capacity](CAPACITY.md) · [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
 
 For upgrades, run `context sync` from the [installed entry point](CONTEXT.md#first-request) to refresh derived state. Preserve project-specific overrides, preferences and approved source lists.
 
@@ -126,7 +126,7 @@ Open the CSV example packet, then use the [slice template](Templates/Slice.md) t
 
 ## Optional optimization
 
-The primary Coordinator uses the optimization skill only when the project owner explicitly activates it. The Coordinator can then assign specialists across roles for a [bounded hill climb](02-Delivery.md#optional-optimization) against a measurable goal.
+The primary Coordinator uses the optimization skill only when the project owner explicitly activates it. The Coordinator can then delegate independent tasks for a [bounded hill climb](02-Delivery.md#optional-optimization) against a measurable goal.
 
 ## Operating skills
 
@@ -135,7 +135,7 @@ Open a skill directly as Markdown or select it in Codex from the project where i
 | Skill | Use it for |
 | --- | --- |
 | [project-administration](.agents/skills/project-administration/SKILL.md) | Record scope, authority, and status |
-| [optimization-coordinator](.agents/skills/optimization-coordinator/SKILL.md) | Coordinate explicitly activated optimization across roles |
+| [optimization-coordinator](.agents/skills/optimization-coordinator/SKILL.md) | Coordinate an explicitly requested optimization effort |
 | [normal-work](.agents/skills/normal-work/SKILL.md) | Organize routine delivery |
 | [swarm](.agents/skills/swarm/SKILL.md) | Coordinate explicitly authorized parallel work |
 | [specialist delegation](.agents/skills/department-delegation/SKILL.md) | Assign work, ownership, and handoffs |

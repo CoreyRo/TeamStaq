@@ -4,7 +4,9 @@
 
 Run large software projects and games from one Codex chat. TeamStaq turns a product goal into milestones and Kanban cards, coordinates parallel coding agents, tracks QA evidence and prepares pull requests and release notes. You decide when to ship.
 
-One ⭐ Coordinator brings in specialists on demand. All temporary subagents share [one worker pool](CAPACITY.md) with up to 10 workers in Normal Work or 30 in explicitly requested Swarm. The Coordinator is excluded. You only need the Coordinator chat.
+Your ⭐ Coordinator assigns work directly to temporary subagents as needed. Planning, development, QA and release preparation are stages of the same workflow. You manage them from one chat.
+
+[Normal Work](CAPACITY.md) allows up to 10 concurrent subagents in total. Explicitly request Swarm for an assignment to raise that limit to 30. The Coordinator is excluded and lower host limits apply.
 
 **[Get started](#start-with-codex) · [Compare modes](#choose-how-much-of-the-workflow-to-hand-over) · [App example](codex-software-development.md) · [Unity game example](codex-game-development.md)**
 
@@ -42,16 +44,16 @@ SQLite retrieval found **7/7 required rules** and **11/11 expected document matc
 | Draft a plan or task list on request | ✅ | ✅ | ✅ | ✅ |
 | Delegate parallel work on supported hosts | ✅ | ✅ | ✅ | ✅ |
 | Manage milestones and break goals into slices | | ✅ | | Optional |
-| Assign a project manager to coordinate status | | ✅ | | Optional |
+| Track project status, blockers and handoffs | | ✅ | | Optional |
 | Maintain a Markdown or Linear Kanban board | | ✅ | | Optional |
-| Assign specialists directly and track ownership | | ✅ | ✅ | Optional |
+| Delegate tasks directly and track ownership | | ✅ | ✅ | Optional |
 | Reuse workers and send only changes on follow-up | | ✅ | ✅ | Optional |
 | Require developer smoke checks before handoff | | ✅ | ✅ | Optional |
 | Route remaining checks to independent QA | | ✅ | | Optional |
 | Coordinate regression after slice completion | | ✅ | | Optional |
 | Prepare milestone builds, PRs and release notes | | ✅ | | Optional |
 | Maintain an indexed project knowledge base | | ✅ | ✅ | Optional |
-| Select instructions by role and task | | ✅ | ✅ | Optional |
+| Load relevant instructions for each task | | ✅ | ✅ | Optional |
 
 Blank cells mean you manage that step. [Standard Codex features](https://developers.openai.com/codex/cli/features/) depend on your host and permissions.
 

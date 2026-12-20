@@ -2,7 +2,9 @@
 
 Start each new assignment in [Normal Work](.agents/skills/normal-work/SKILL.md). When orchestration is enabled, one primary Coordinator directly assigns specialists on demand. All temporary subagents share one pool of up to 10 concurrent workers, excluding the Coordinator. With nine active subagents, one slot remains in Normal Work. Use only authorized, independent tasks and respect lower project limits, host capacity and shared resources. Codex chooses its own default when its concurrency setting is unset.
 
-When the owner explicitly requests [Swarm](.agents/skills/swarm/SKILL.md), the same pool expands to a maximum of 30 workers total for the entire assignment, including follow-ups and resumes. A new assignment starts in Normal Work. Keep prerequisite work serial. Follow [specialist delegation](.agents/skills/department-delegation/SKILL.md) for assignment tracking, verified launches, capacity refills and completion.
+When the owner explicitly requests [Swarm](.agents/skills/swarm/SKILL.md), the same pool expands to a maximum of 30 concurrent workers throughout the assignment, including follow-ups and resumes. A new assignment starts in Normal Work. Keep prerequisite work serial. Follow [specialist delegation](.agents/skills/department-delegation/SKILL.md) for assignment tracking, verified launches, capacity refills and completion.
+
+Count every temporary subagent, including anyone handling PM, independent QA, review or authorized optimization. Enabling a workflow responsibility reserves no slots. Only the Coordinator assigns workers.
 
 ## Set the Codex limit
 

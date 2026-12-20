@@ -1,13 +1,13 @@
 {
   "name": "teamstaq",
   "version": "1.4.0",
-  "description": "Coordinate AI coding agents in OpenAI Codex with Kanban planning, focused testing, QA evidence and release preparation for software and game projects.",
+  "description": "Run software and game projects from one Coordinator chat in OpenAI Codex. Bring in temporary subagents on demand for Kanban planning, coding, testing, QA and release preparation.",
   "homepage": "https://github.com/CoreyRo/TeamStaq",
   "repository": "https://github.com/CoreyRo/TeamStaq",
   "skills": "./skills/",
   "interface": {
     "displayName": "TeamStaq",
-    "shortDescription": "Coordinate coding agents, Kanban and QA.",
+    "shortDescription": "From planning to QA in one Codex chat.",
     "defaultPrompt": "Set up TeamStaq in this project, make this chat the primary Coordinator, and ask for Full Studio, Orchestrator or Custom, my selected features and integration choices including Microsoft GraphRAG."
   }
 }
