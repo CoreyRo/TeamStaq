@@ -53,7 +53,7 @@ graphrag query --root ./graphrag-demo --method global 'What common reporting con
 
 With `mcp=on`, configure a local stdio server in your MCP host. Set the command to `python` and the arguments to `-B`, the absolute path to the kit's `runtime/kit.py`, `mcp`, `--root`, and the absolute path to your approved, initialized project. Reopen the host session if it only loads configuration at startup. Verify that it lists these eleven read-only tools:
 
-- `get_context`, `get_rules`, `get_skill`, `search_knowledge`, `get_dependencies`, `get_changes_since`, `get_evidence` and `get_index_health` for operational context.
+- `get_context`, `get_rules`, `get_skill`, `search_knowledge`, `get_dependencies`, `get_changes_since`, `get_evidence` and `get_index_health` for operational context. For scoped factual lookups see [adaptive knowledge search](KNOWLEDGE.md).
 - `status` and `packet` for delivery status and slice records, and `search` for the literal knowledge index.
 
 Use CLI `context sync` to refresh governing Markdown and the additional reviewed context corpus. Build the separate literal index from reviewed files with the CLI before trying `search`. Test the same known-answer context and literal queries through the client and CLI, then check their citations. A stale context index must be synchronized through the CLI or bypassed using the governing Markdown directly. For optional semantic retrieval, set the approved `TEAMSTAQ_MODEL_DIR` environment variable in the MCP server host configuration after populating vectors through the CLI. Use the separate CLI workflow for GraphRAG queries. With `mcp=off`, use direct CLI operations. [Operational context](CONTEXT.md) · [Runtime MCP](RUNTIME.md) · [Project knowledge](KNOWLEDGE.md)

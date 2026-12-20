@@ -8,6 +8,16 @@ python kit.py context --root ./project search-knowledge --query "Export filtered
 python kit.py context --root ./project get-index-health
 ```
 
+For facts already verified and current, reuse them. Read known source lines directly. If you know the term and approved file, use a scoped literal search such as `rg -n -F -- "retry delay" docs/export.md`. Respect exclusions. Avoid paying for both searches when one answers the question.
+
+For a specific lookup across approved indexed sources, use MCP `search_knowledge` with `detail=adaptive` or run the following command.
+
+```sh
+python kit.py context --root ./project search-knowledge --detail adaptive --query "retry delay"
+```
+
+Adaptive lookup keeps the same ranked candidates and can narrow long passages to contiguous blocks around literal matches. Check the path, line range, revision and optional heading. An `excerpt: true` result is partial. Read surrounding lines when conditions or exceptions matter. Use default full detail for broad, ambiguous or consequential questions. Refine the terms if the right source is missing. Both modes return up to eight ranked candidates. Neither proves absence. Rules, skills, declared decisions and required sources retain their normal passages. Mandatory context, approvals and index permissions remain unchanged.
+
 Context sync includes the installed governing Markdown and kit-owned skills automatically. The arguments form the complete additional owner-reviewed Markdown list; omitted additional paths are removed when supplying a replacement list. With no paths, sync retains the prior reviewed list. Resolve missing files or supply a complete replacement list before pruning. Context uses FTS5 by default, with [optional local semantic retrieval](VECTORS.md). The context compiler applies mandatory rules and explicit dependencies before ranking and budgeting additional passages. Markdown remains authoritative and local delivery state remains in `.delivery-kit/state.json`.
 
 The literal index is independent of the context corpus. Its commands continue to support explicitly reviewed text and source files.

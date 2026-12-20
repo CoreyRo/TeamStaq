@@ -408,17 +408,26 @@ def stale(db, root):
     return changed
 
 
-def search(db, query, limit=20):
-    """Rank literal query terms with FTS5; user input cannot inject MATCH syntax."""
+def match_expression(query):
     if not isinstance(query, str) or not query.strip() or len(query) > 500:
         raise ValueError("Supply a nonempty query of at most 500 characters.")
+    terms = re.findall(r"\w+", query, flags=re.UNICODE)
+    return " OR ".join(f'"{term}"' for term in dict.fromkeys(terms))
+
+
+def ranked_hits(db, query, limit, marker=None):
+    """Rank literal query terms with FTS5; user input cannot inject MATCH syntax."""
+    expression = match_expression(query)
     if type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError("Limit must be between 1 and 100.")
-    terms = re.findall(r"\w+", query, flags=re.UNICODE)
-    if not terms:
+    if not expression:
         return []
-    expression = " OR ".join(f'"{term}"' for term in dict.fromkeys(terms))
-    return [row[0] for row in db.execute(
-        "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY rank,rowid LIMIT ?",
-        (expression, limit),
-    )]
+    return db.execute(
+        "SELECT rowid, CASE WHEN ? IS NOT NULL THEN highlight(chunks_fts,0,?,'') END "
+        "FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY rank,rowid LIMIT ?",
+        (marker, marker, expression, limit),
+    )
+
+
+def search(db, query, limit=20):
+    return [row[0] for row in ranked_hits(db, query, limit)]
