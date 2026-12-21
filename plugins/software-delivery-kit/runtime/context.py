@@ -35,15 +35,17 @@ TOOLS = {
     }),
     "get_rules": ("Resolve required rules for a role and operation.", {"role": string(), "operation": string()}),
     "get_skill": ("Retrieve a specific procedure by ID.", {"skill_id": string()}),
-    "search_knowledge": ("Find approved passages. Use adaptive for literal lookups, full for context.", {
-        "query": string(500), "detail": {"type": "string", "enum": ["adaptive", "full"], "maxLength": 8}}),
+    "search_knowledge": ("Find approved passages. Optional window '2' for narrow facts, '8' for context, "
+                         "or next cursor. Resolve hits via sources[hit.source].", {
+        "query": string(500), "detail": {"type": "string", "enum": ["adaptive", "full"], "maxLength": 8},
+        "window": string(32)}),
     "get_dependencies": ("Resolve explicit dependencies by document ID.", {"id": string()}),
     "get_changes_since": ("Compare a saved slice checkpoint with current local assignments.", {"checkpoint": string()}),
     "get_evidence": ("Read verification references for one local scope.", {"scope": string()}),
     "get_index_health": ("Check local context freshness and schema.", {}),
 }
 OPTIONAL = {"get_context": {"budget", "operation", "scope", "retained", "recipient", "live_receipt", "delivery", "retrieval"},
-            "search_knowledge": {"detail"}}
+            "search_knowledge": {"detail", "window"}}
 MANAGED_SKILLS = (
     "department-delegation", "normal-work", "swarm", "markdown-kanban", "optimization-coordinator",
     "project-administration", "project-knowledge", "slice-operations", "teamstaq-update", "verification-evidence",
@@ -386,6 +388,33 @@ def _excerpt(marked, passage):
     return result
 
 
+def _page(results, query, detail, window):
+    """Page the already filtered ranking, keeping path and revision once per source."""
+    if not isinstance(window, str) or not re.fullmatch(r"[1-8](?:\.[1-7]\.[0-9a-f]{20})?", window):
+        raise ValueError("Use a window of 1 to 8 or the previous next cursor.")
+    size = int(window[0])
+    start = 0
+    if len(window) > 1 or len(results) > size:
+        # Bind continuation to the exact visible results, including mode summaries.
+        packed = json.dumps([query, detail, results], sort_keys=True, separators=(",", ":"))
+        digest = hashlib.sha256(packed.encode()).hexdigest()[:20]
+        if len(window) > 1:
+            start = int(window[2])
+            if start >= len(results) or start % size or window != f"{size}.{start}.{digest}":
+                raise ValueError("Results changed. Restart the lookup.")
+    sources, hits = [], []
+    for row in results[start:start + size]:
+        hit = row.copy()
+        source = {key: hit.pop(key) for key in ("path", "revision")}
+        if source not in sources:
+            sources.append(source)
+        hits.append(dict(source=sources.index(source), **hit))
+    page = {"sources": sources, "hits": hits}
+    if start + size < len(results):
+        page["next"] = f"{size}.{start + size}.{digest}"
+    return page
+
+
 def query(root, name, args, *, readonly=True, model_dir=None, session=None):
     features = preferences.enabled_features(root)
     if args.get("retrieval") == "keyword":
@@ -446,6 +475,8 @@ def query(root, name, args, *, readonly=True, model_dir=None, session=None):
                     passage = _excerpt(marked, passage)
                 if passage not in results:
                     results.append(passage)
+            if "window" in args:
+                return _page(results, args["query"], detail, args["window"])
             return results
         return compile_task(db, root, args, model_dir, readonly, features, session)
 

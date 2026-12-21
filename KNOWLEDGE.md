@@ -13,8 +13,10 @@ For facts already verified and current, reuse them. Read known source lines dire
 For a specific lookup across approved indexed sources, use MCP `search_knowledge` with `detail=adaptive` or run the following command.
 
 ```sh
-python kit.py context --root ./project search-knowledge --detail adaptive --query "retry delay"
+python kit.py context --root ./project search-knowledge --detail adaptive --window 2 --query "retry delay"
 ```
+
+Start with two hits for a narrow fact. For broad, ambiguous or consequential questions use `--window 8` with full detail. Each hit references its path and revision in `sources[hit.source]` on that page. If evidence is incomplete, pass `next` unchanged as the next window with the same query and detail. Restart on stale results. Check the owning section for exceptions before relying on an excerpt. Omit the window for the original flat list.
 
 Adaptive lookup keeps the same ranked candidates and can narrow long passages to contiguous blocks around literal matches. Check the path, line range, revision and optional heading. An `excerpt: true` result is partial. Read surrounding lines when conditions or exceptions matter. Use default full detail for broad, ambiguous or consequential questions. Refine the terms if the right source is missing. Both modes return up to eight ranked candidates. Neither proves absence. Rules, skills, declared decisions and required sources retain their normal passages. Mandatory context, approvals and index permissions remain unchanged.
 

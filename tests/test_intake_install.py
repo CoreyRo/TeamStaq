@@ -69,6 +69,12 @@ class IntakeInstallationTests(unittest.TestCase):
         response = run("mcp", "--root", str(target), stdin=json.dumps(request) + "\n")
         self.assertFalse(response["result"]["isError"])
         self.assertEqual(json.loads(response["result"]["content"][0]["text"]), [excerpt])
+        request["params"]["arguments"]["window"] = "2"
+        response = run("mcp", "--root", str(target), stdin=json.dumps(request) + "\n")
+        page = run(*search, "--detail", "adaptive", "--window", "2")
+        self.assertEqual(json.loads(response["result"]["content"][0]["text"]), page)
+        hit, = page["hits"]
+        self.assertEqual(dict(hit, **page["sources"][hit.pop("source")]), excerpt)
         request["params"] = {"name": "get_index_health", "arguments": {}}
         response = run("mcp", "--root", str(target), stdin=json.dumps(request) + "\n")
         health = json.loads(response["result"]["content"][0]["text"])

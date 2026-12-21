@@ -29,7 +29,7 @@ Same app or game, same coding budget. A casual user asks Astra to handle plannin
 | --- | ---: | ---: | ---: |
 | Six workflow stages · fresh agents vs. returning agents with verified handoffs | 7,142 | 3,810 | **46.7%** |
 | Four knowledge lookups · routed files vs. SQLite search | 551 | 277 | **49.7%** |
-| Five targeted SQLite lookups · full passages vs. [adaptive excerpts](BENCHMARKS.md#adaptive-knowledge-lookup) | 5,726 | 5,473 | **4.4%** |
+| [32 real project lookups](BENCHMARKS.md#progressive-retrieval) · 1.7.1 vs. progressive, including scripted source checks | 91,164 | 75,754 | **16.9%** |
 
 SQLite retrieval found **7/7 required rules** and **11/11 expected document matches**, with three extra matches and no stale passages. These synthetic benchmarks measure instruction text and retrieval quality. They don’t measure coding accuracy or total costs against Astra.
 
