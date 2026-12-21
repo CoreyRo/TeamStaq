@@ -136,6 +136,20 @@ Run `python -B scripts/benchmark_context.py --tokens` with `tiktoken` installed.
 
 [See the benchmark method, limitations and optional semantic search results](CONTEXT.md#measurements-from-the-workflow-upgrade).
 
+## Progressive retrieval
+
+We replayed 32 questions against the same private game design index using 1.7.1 and 1.8.0. Both used adaptive excerpts for specific facts and full passages for broader decisions. Progressive lookup requested two or eight hits respectively and shared citations within each page.
+
+| Question set | 1.7.1 tokens | Progressive tokens | Saved | Required lines initially found by both |
+| --- | ---: | ---: | ---: | ---: |
+| 8 narrow facts | 15,139 | 5,325 | 64.8% | 10/10 |
+| 24 broader decisions | 76,025 | 70,429 | 7.4% | 245/324 |
+| **Total** | **91,164** | **75,754** | **16.9%** | **255/334** |
+
+Reviewers identified required lines in advance. Both versions returned the same required lines with matching text and citations. For 23 broader questions the replay used those references to supply missing sections, adding 15,047 tokens to each side. This measures evidence coverage with scripted follow-up. It cannot establish independent answer accuracy or predict which gaps a model will catch. A lookup with few matches can cost more.
+
+Run `python -B scripts/benchmark_progressive.py` with tiktoken for a separate public fixture. Across 14 cases both recovered 19/20 facts initially and 20/20 after one retry, with zero invalid citations. Routed lookup used 17,329 tokens and progressive used 12,943 (25.3% less). Both comparisons count compact request parameters and decoded results with o200k_base. They exclude tool definitions, reasoning and answers. The older test below uses a different accounting boundary.
+
 ## Adaptive knowledge lookup
 
 For verified facts, reuse existing context. For a known file and term, start with a narrow literal search. When searching across indexed files, the [knowledge skill](KNOWLEDGE.md) recommends adaptive excerpts for specific lookups and full passages for broader questions. The default API response remains full. Mandatory instruction retrieval is unchanged.
