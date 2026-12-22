@@ -66,6 +66,28 @@ class KnowledgeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 knowledge.build_index(self.root, [name])
 
+    def test_partial_refresh_preserves_other_entries_and_checks_full_budget(self):
+        paths = ["orders.md", "notes.md"]
+        knowledge.build_index(self.root, paths)
+        self.write("orders.md", "Changed order guidance.")
+        with patch.object(knowledge, "source", wraps=knowledge.source) as read:
+            self.assertEqual({"indexed": 2, "reused": 0, "removed": 0},
+                             knowledge.build_index(self.root, ["orders.md"], refresh=True))
+            read.assert_called_once_with(self.root, "orders.md")
+        self.assertEqual("notes.md", knowledge.search(self.root, "[CSV]")[0]["path"])
+        self.assertEqual("orders.md", knowledge.search(self.root, "Changed")[0]["path"])
+        cache = self.root / ".delivery-kit/knowledge.json"
+        original = cache.read_bytes()
+        self.write(".delivery-kit/index-limits.json", '{"files": 1}')
+        with self.assertRaisesRegex(ValueError, "budget exceeded"):
+            knowledge.build_index(self.root, ["orders.md"], refresh=True)
+        self.assertEqual(original, cache.read_bytes())
+        with patch("builtins.print") as output:
+            knowledge.run(self.root, ["index", "--refresh", "--replace", "orders.md"])
+            self.assertEqual({"indexed": 1, "reused": 0, "removed": 1},
+                             json.loads(output.call_args.args[0]))
+        self.assertEqual([], knowledge.search(self.root, "[CSV]"))
+
     def test_literal_search_and_incremental_index(self):
         first = knowledge.build_index(self.root, ["orders.md", "notes.md"])
         self.assertEqual({"indexed": 2, "reused": 0, "removed": 0}, first)
@@ -284,7 +306,9 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual(original, cache.read_bytes())
         cache.write_text('{"truncated":', encoding="utf-8")
         self.assertEqual("unreadable-or-incompatible", knowledge.diagnose(self.root, [])["local"]["state"])
-        knowledge.build_index(self.root, ["orders.md", "notes.md"], refresh=True)
+        with self.assertRaises(ValueError):
+            knowledge.build_index(self.root, ["orders.md"], refresh=True)
+        knowledge.build_index(self.root, ["orders.md", "notes.md"], refresh=True, replace=True)
         self.assertEqual("ready", knowledge.diagnose(self.root, [])["local"]["state"])
         self.assertEqual("orders.md", knowledge.search(self.root, "filtered orders")[0]["path"])
 
