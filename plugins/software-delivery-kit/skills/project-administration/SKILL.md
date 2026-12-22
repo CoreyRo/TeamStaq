@@ -5,7 +5,7 @@ description: Route “Install TeamStaq”, “Update TeamStaq” and “Optimize
 
 # Project administration
 
-Use for project operations, onboarding and record reconciliation. Start with [intake](../department-delegation/SKILL.md), outcome, approvals, holds and current records. Administer enabled responsibilities only. When Kanban is disabled preserve boards and skip tracker reads, writes and card prerequisites.
+Use for project operations, onboarding and record reconciliation. Start with [intake](../department-delegation/SKILL.md), outcome, approvals, holds and current records. Administer enabled responsibilities only. For explicitly owner-authorized untracked maintenance or audits follow ad hoc intake and skip PM, QA and tracker routing. When Kanban is disabled preserve boards and skip tracker reads, writes and card prerequisites.
 
 1. Inventory sources and designated owners before filling authorized gaps. Map decisions to product records, outcomes to roadmap, status and dependencies to tracker, implementation to code and verification to evidence.
 2. Read `.delivery-kit/preferences.json` on resume. With `tracker=markdown`, use root `TEAMSTAQ-CARDS.md` via [Markdown Kanban](../markdown-kanban/SKILL.md). With `tracker=linear`, use the approved Linear project, treating exports as derived. Apply [slice planning](../slice-planning/SKILL.md) for relationships when enabled. PM records QA verdict links on cards and release notes. Use [board reconciliation](../board-reconciliation/SKILL.md) and [direct routing](../department-delegation/SKILL.md).
@@ -33,7 +33,7 @@ After setup or a rule change run `instructions audit` and preview `instructions 
 
 ## Establish or resume the Coordinator
 
-Reuse the project's single verified primary Coordinator. Check existing project identity and accessible host context before designating the current chat for a new project. If identity is uncertain, preserve existing records and resolve the gap before creating a duplicate. Tell the owner where to send requests. No worker registration is required.
+Reuse the project's single verified primary Coordinator. Check existing project identity and accessible host context before designating the current chat for a new project. If identity is uncertain, preserve existing records and resolve the gap before creating a duplicate. Tell the owner where to send requests. Local runtime refresh registration is optional and covers only the primary Coordinator. It is separate from verifying actual chat identity.
 
 At initialization or resume, inspect the primary Coordinator title when available. If necessary, remove any existing leading star markers and prepend one `⭐ `, preserving the rest of the title. Use the host's supported `mcp__codex_app__set_thread_title` tool for that chat when available and verify the title when the host exposes it. Skip the call if the title already matches. Keep worker titles unchanged. If the tool is unavailable or one attempt fails, ask the owner to add one leading ⭐ manually in the chat sidebar and continue.
 
@@ -41,6 +41,4 @@ Before setup, collect the setup choices together using the delivery-kit-setup sk
 
 ### Refresh active work
 
-At a safe checkpoint reassess changed scope, instructions, ownership and holds. Reuse current verified records and pass only relevant changes to returning specialists through [scoped briefs](../context-efficiency/SKILL.md). Supply current role instructions to fresh workers. Preserve unfinished and paused work. Ignore historical chat mappings and skip old-chat contacts or refresh acknowledgments.
-
-For **Export filtered orders as CSV**, keep the choice of CSV fields and filters in the product record and track delivery under `EXPORT-01`. A request to plan the export authorizes preparing its delivery records within the granted scope. Preserve the implementation pause until the slice is approved to start.
+At a safe checkpoint reassess changed scope, instructions, ownership and holds. With orchestration and a registered primary Coordinator, run `kit.py refresh status` before dispatching workers. To register the primary when authorized, use `kit.py refresh adopt --file PATH` with project-local JSON containing the absolute worktree path in `project` and exactly one `members` entry identifying the verified Coordinator using `id`, host `thread`, `kind: coordinator` and `status: active`. Read the current revision from `refresh status`, reload current instructions, and acknowledge with `kit.py refresh ack --id ID --revision REVISION`. Include `--receipt RECEIPT` when using a returned local refresh receipt. Recheck `refresh status` before dispatch. These records do not verify actual chat identity or live MCP access. Reuse current verified records and pass only relevant changes to returning specialists through [scoped briefs](../context-efficiency/SKILL.md). Supply current role instructions to fresh workers. Preserve unfinished and paused work. Ignore historical worker chat mappings and contacts. Refresh acknowledgments apply only to the registered primary Coordinator.

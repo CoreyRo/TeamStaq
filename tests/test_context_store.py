@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]
                       / "plugins" / "software-delivery-kit" / "runtime"))
+import context
+import context_compiler
 import context_store
 
 
@@ -77,6 +79,20 @@ Report verification directly to project management.
             "SELECT target,kind FROM relationships WHERE source='qa-handoff'")])
         self.assertEqual(0, self.db.execute("SELECT mandatory FROM rules WHERE id='qa-handoff'").fetchone()[0])
         self.assertEqual([], context_store.search(self.db, "verification"))
+
+    def test_reviewed_codex_skill_is_indexed_without_sibling_discovery(self):
+        path = ".codex/skills/custom/SKILL.md"
+        self.write(path, "# Custom skill")
+        self.write(".codex/skills/unreviewed/SKILL.md", "# Private")
+        context.refresh(self.db, self.root, [path])
+        context.refresh(self.db, self.root)
+        result = context_compiler.skill(self.db, "custom")
+        self.assertEqual([path], [part["path"] for part in result["passages"]])
+        self.assertEqual(["custom"], [r[0] for r in self.db.execute("SELECT id FROM skills")])
+        for excluded in (".codex/skills/custom/notes.md", ".codex/skills/custom/sub/SKILL.md",
+                         ".codex/skills/.hidden/SKILL.md", ".codex/skills/qa/SKILL.md"):
+            with self.subTest(excluded=excluded), self.assertRaises(ValueError):
+                context_store.sync(self.db, self.root, [excluded])
 
     def test_incremental_changes_preserve_identical_chunks_and_embeddings(self):
         first = self.write("guide.md", "# Alpha\nStable instructions.\n# Beta\nOld pass.")

@@ -8,7 +8,7 @@ Your ⭐ Coordinator assigns work directly to temporary subagents as needed. Pla
 
 The Coordinator [checks each assignment](WORKFLOW.md#register-each-assignment) before execution, including research and documentation, and routes it to the lowest capable model allowed by your settings.
 
-[Normal Work](CAPACITY.md) allows up to 10 concurrent subagents in total. Explicitly request Swarm for an assignment to raise that limit to 30. The Coordinator is excluded and lower host limits apply.
+[Normal Work](CAPACITY.md) supports direct execution and useful independent delegation. Swarm is explicitly requested for the current assignment. Host and project limits apply.
 
 **[Get started](#start-with-codex) · [Compare modes](#choose-how-much-of-the-workflow-to-hand-over) · [App example](codex-software-development.md) · [Unity game example](codex-game-development.md)**
 
@@ -67,7 +67,7 @@ Blank cells mean you manage that step. [Standard Codex features](https://develop
 - **[Existing projects](LIFECYCLE.md)** keep their instructions and work in progress. [Resume assignments](CONTINUITY.md), [import project knowledge](MIGRATION.md) and recover managed files.
 - **[Local diagnostics](DIAGNOSTICS.md)** flag stale context and ownership gaps. Preview reversible cleanup or run it on request. Usage counters are opt-in.
 
-**This is not for your simple login page!** For a one-off website or a small fix, start with plain chat.
+For explicitly authorized untracked maintenance and audits, ad hoc intake lets the Coordinator perform direct work and scoped verification without PM, QA or tracker routing. Delivery retains its normal gates.
 
 ## Start with Codex
 

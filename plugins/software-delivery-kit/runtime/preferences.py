@@ -89,6 +89,24 @@ def project_root(raw):
     return root
 
 
+def skill_mirror_target(root, path):
+    """Resolve only a Windows junction from a direct skill to its same-name mirror."""
+    if os.name != "nt" or path.parent != root / ".agents" / "skills":
+        return None
+    info = path.lstat()
+    if getattr(info, "st_reparse_tag", None) != stat.IO_REPARSE_TAG_MOUNT_POINT:
+        return None
+    target = root / ".codex" / "skills" / path.name
+    raw = os.readlink(path)
+    if raw.startswith("\\\\?\\UNC\\"):
+        raw = "\\\\" + raw[8:]
+    else:
+        raw = raw.removeprefix("\\\\?\\")
+    if os.path.normcase(raw) != os.path.normcase(str(target)):
+        raise ValueError(f"Linked path is unsupported: {path}")
+    return project_root(target)
+
+
 def selected_features(settings):
     mode = settings.get("mode", "full-studio")
     if mode == "custom":

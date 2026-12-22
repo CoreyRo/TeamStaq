@@ -57,7 +57,9 @@ Use [delivery procedures](02-Delivery.md) for intake, QA, review and handoff. QA
 
 Before substantive execution, including research or documentation, register the request from the project root with `python -B .delivery-kit/runtime/kit.py intake KIND [--card ID --verified]`. Choose `research`, `docs`, `mechanical`, `code`, `design`, `review` or `admin`. This read-only check returns the execution path, skill names and relative model tiers. The Coordinator maps tiers to available models and loads relevant project and host skills. It grants no authority and cannot intercept chat.
 
-With Kanban, pass --verified only after checking the approved tracker for the exact ID, scope, links, dependencies and holds. This is an attestation. The runtime cannot query Linear itself. Resolve ready=false (exit 2) before execution. Without Kanban omit both flags.
+For explicitly owner-authorized untracked work, use `intake KIND --ad-hoc` and context operation `ad-hoc`. Handle it directly or delegate independent outputs. Skip PM, QA and tracker routing for that assignment. Verify the work and report to the owner. Preserve holds and authorization boundaries. For one routine delivery output use `--direct` to execute locally with normal gates.
+
+For delivery with Kanban, pass --verified only after checking the approved tracker for the exact ID, scope, links, dependencies and holds. This is an attestation. The runtime cannot query Linear itself. Resolve ready=false (exit 2) before execution. Without Kanban omit both flags.
 
 Check distinct cards separately. For independent outputs on one card use `intake research research docs --card ID --verified`. Give each output one writer and integrate once. Use economy for mechanical extraction, standard for routine analysis and writing. Reserve `--complexity hard` for difficult reasoning and `--complexity critical` for high risk. Recheck changed parts only. Follow the owner’s model rules and choose the lowest capable host model. A changed scope requires a new intake. One primary Coordinator owns the request; delegate only independent work, and verify enabled board state before using it.
 
@@ -119,7 +121,7 @@ If the project does not yet have the `teamstaq-update` skill, bootstrap it in th
 Fetch and read https://github.com/CoreyRo/TeamStaq/blob/main/.agents/skills/teamstaq-update/SKILL.md, then follow it to update TeamStaq in this project. Preserve local edits and verify the result.
 ```
 
-All temporary subagents count toward one limit. The Coordinator is excluded. Normal Work permits up to 10 concurrent workers. Explicitly requested Swarm permits up to 30 for the entire assignment. Host capacity and project rules can reduce these limits. If the limit is unset, Codex chooses its own default. [Worker capacity](CAPACITY.md) · [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
+All temporary subagents count toward one limit. The Coordinator is excluded. Use the shared limits in the capacity guide. Host capacity and project rules can reduce these limits. If the limit is unset, Codex chooses its own default. [Worker capacity](CAPACITY.md) · [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
 
 For upgrades, run `context sync` from the [installed entry point](CONTEXT.md#first-request) to refresh derived state. Preserve project-specific overrides, preferences and approved source lists.
 

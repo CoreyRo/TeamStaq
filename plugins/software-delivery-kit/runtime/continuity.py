@@ -9,7 +9,7 @@ from itertools import islice
 from pathlib import Path
 
 from adoption import direct, present, profile
-from preferences import checked_path, enabled_features, project_root
+from preferences import checked_path, enabled_features, project_root, skill_mirror_target
 from storage import MAX_BYTES, initialized, locked_state, read_state
 from workflow import ID, require_feature, require_role
 
@@ -33,13 +33,27 @@ def _sources(root):
         return
     skills = agents / "skills"
     if checked_path(skills, directory=True, optional=True):
-        for directory, children, files in os.walk(skills, onerror=_raise):
-            children.sort()
-            for child in children:
-                checked_path(Path(directory) / child, directory=True)
-            for name in sorted(files):
-                if name.lower().endswith(".md"):
-                    yield Path(directory) / name
+        yield from _skill_sources(skills, root)
+
+
+def _skill_sources(skills, root=None):
+    for directory, children, files in os.walk(skills, onerror=_raise):
+        children.sort()
+        for child in children.copy():
+            path = Path(directory) / child
+            target = skill_mirror_target(root, path) if root is not None and Path(directory) == skills else None
+            if target is None:
+                checked_path(path, directory=True)
+            else:
+                children.remove(child)
+                yield from _skill_sources(target)
+        for name in sorted(files):
+            path = Path(directory) / name
+            if root is not None and Path(directory) == skills:
+                # A dangling junction may be classified as a file by os.walk.
+                skill_mirror_target(root, path)
+            if name.lower().endswith(".md"):
+                yield path
 
 
 def _raise(error):

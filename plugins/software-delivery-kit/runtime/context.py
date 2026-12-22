@@ -247,6 +247,8 @@ def compile_task(db, root, args, model_dir, readonly, features, session=None):
     if delivery not in ("auto", "full", "compact") or strategy not in ("adaptive", "hybrid", "keyword"):
         raise ValueError("Unknown delivery or retrieval setting.")
     scope, role, op = args.get("scope"), args["role"], args.get("operation", "")
+    if compiler.normalized(op) == "ad hoc" and scope:
+        raise ValueError("Ad-hoc context cannot be combined with a tracked scope.")
     recipient, ack = args.pop("recipient", None), args.pop("live_receipt", None)
     if ack and (not recipient or not scope):
         raise ValueError("Live receipts require a recipient and scope.")
@@ -316,7 +318,7 @@ def compile_task(db, root, args, model_dir, readonly, features, session=None):
     out = result
     if delivery != "full" and not result.get("decision", {}).get("blocked"):
         version = [implementation, settings, policy.load(root), [item for item in manifest
-                   if item[0] in KERNEL or item[0].startswith(".agents/skills/")]]
+                   if item[0] in KERNEL or item[0].startswith((".agents/skills/", ".codex/skills/"))]]
         if recipient and state.get("continuity"):
             version.append(roster_snapshot[0])
         revision = store.fingerprint(json.dumps(version, sort_keys=True))
@@ -332,9 +334,11 @@ def compile_task(db, root, args, model_dir, readonly, features, session=None):
     return out
 
 
-def verify_mode_sources(db, root, features):
+def verify_mode_sources(db, root, features, *, ad_hoc=False):
     """Never silently suppress owner edits when filtering installed procedures."""
-    affected = set(compiler.mode_procedures(features))
+    if ad_hoc:
+        features = features - policy.AD_HOC_DELIVERY_FEATURES
+    affected = set(compiler.mode_procedures(features, ad_hoc=ad_hoc))
     affected.update(key for key, feature in compiler.SKILL_FEATURES.items() if feature not in features)
     if not affected:
         return
@@ -440,7 +444,7 @@ def query(root, name, args, *, readonly=True, model_dir=None, session=None):
             if readonly:
                 raise ValueError("Run context sync or read the governing Markdown directly.")
             refresh(db, root, model_dir=model_dir)
-        verify_mode_sources(db, root, features)
+        verify_mode_sources(db, root, features, ad_hoc=compiler.normalized(args.get("operation", "")) == "ad hoc")
         if name in ("get_context", "get_rules") and not any(name in indexed(db) for name in KERNEL):
             raise ValueError("Missing project kernel. Read governing Markdown directly.")
         if name == "get_rules":

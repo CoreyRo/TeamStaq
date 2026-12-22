@@ -27,9 +27,9 @@ ROUTES = {
 }
 
 
-def route(features, kinds, complexity="routine"):
+def route(features, kinds, complexity="routine", *, direct=False):
     skills = []
-    if "orchestration" in features:
+    if "orchestration" in features and not direct:
         skills.append("department-delegation")
     if "context" in features:
         skills.append("context-efficiency")
@@ -42,13 +42,24 @@ def route(features, kinds, complexity="routine"):
             skills.append(skill)
         outputs.append({"kind": kind, "tier": tier if complexity == "routine" else complexity,
                         "effort": "low" if complexity == "routine" else "medium"})
-    return {"executor": "specialist" if "orchestration" in features else "local",
+    return {"executor": "specialist" if "orchestration" in features and not direct else "local",
             "outputs": outputs, "skills": skills}
 
 
 def intake(root, state, features, args):
-    result = route(features, args.kind, args.complexity)
     scope = args.card
+    if getattr(args, "ad_hoc", False):
+        if scope is not None or args.verified:
+            raise ValueError("Ad-hoc intake cannot be combined with --card or --verified.")
+        result = route(features - policy.AD_HOC_DELIVERY_FEATURES,
+                       args.kind, args.complexity, direct=True)
+        holds = [key for key, checkpoint in state.get("coordination", {}).get("checkpoints", {}).items()
+                 if checkpoint.get("holds")]
+        return dict(result, ready=True, intake="owner", assignment="ad-hoc", heldScopes=holds)
+    direct = getattr(args, "direct", False)
+    if direct and (len(args.kind) != 1 or args.complexity != "routine"):
+        raise ValueError("Direct delivery routing requires one routine output.")
+    result = route(features, args.kind, args.complexity, direct=direct)
     if "kanban" not in features:
         if scope or args.verified:
             raise ValueError("Kanban disabled. Use the owner brief.")
@@ -468,6 +479,10 @@ def register(parsers):
     check = parsers.add_parser("intake", help="Check assignment routing before execution")
     check.add_argument("kind", choices=tuple(ROUTES), nargs="+")
     check.add_argument("--complexity", choices=("routine", "hard", "critical"), default="routine")
+    check.add_argument("--ad-hoc", action="store_true",
+                       help="Owner-directed untracked work, with direct execution and scoped verification")
+    check.add_argument("--direct", action="store_true",
+                       help="Execute one routine delivery output directly while retaining delivery gates")
     check.add_argument("--card")
     check.add_argument("--verified", action="store_true",
                        help="Attest live approved tracker scope, links, dependencies and holds were checked")

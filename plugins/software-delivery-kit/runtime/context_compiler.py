@@ -8,6 +8,7 @@ from fractions import Fraction
 
 import context_store
 import preferences
+import policy
 
 
 SKILL_FEATURES = {
@@ -19,8 +20,19 @@ SKILL_FEATURES = {
 CLOSE = ".agents/skills/slice-operations/references/close.md"
 
 
-def mode_procedures(features):
+AD_HOC_GUIDANCE = (
+    "Ad-hoc applies to explicitly owner-directed untracked work. Run intake KIND --ad-hoc. "
+    "The Coordinator may execute directly or delegate independent outputs within host limits. PM, tracker and independent QA routing are unnecessary. "
+    "Verify the actual changed behavior and report the evidence and gaps to the owner. "
+    "Respect project rules, holds, ownership and separate authorization for remote actions, merges, release and deployment. "
+    "Use ordinary delivery intake for tracked work; ad-hoc does not bypass a tracked assignment or hold."
+)
+
+
+def mode_procedures(features, *, ad_hoc=False):
     """Summarize mixed kit procedures only. Project rules retain their original text."""
+    if ad_hoc:
+        features = features - policy.AD_HOC_DELIVERY_FEATURES
     if features == frozenset(preferences.FEATURES):
         return {}
     guard = ("Honor project mandates, approvals and holds. Restart never lifts a hold. "
@@ -33,7 +45,8 @@ def mode_procedures(features):
     ]
     if "orchestration" in features:
         routing.append("One Coordinator runs intake before work and on scope changes. Assign independent outputs directly to lowest capable allowed specialists. Keep ownership exclusive, check dependencies and collect evidence. No worker delegation. "
-                       "One total limit excluding the Coordinator. Normal Work allows 10 subagents. Explicit Swarm allows 30 throughout the assignment.")
+                       f"One total limit excluding the Coordinator. Normal Work allows {policy.LIMITS['normal_workers']} subagents. "
+                       f"Explicit Swarm allows {policy.LIMITS['swarm_workers']} throughout the assignment.")
     checks = [
         "Developers smoke-test changed behavior and affected dependencies." if "smoke" in features else "",
         "Record revision, inputs, criteria, commands, outcomes and gaps. Reuse valid evidence.",
@@ -45,9 +58,11 @@ def mode_procedures(features):
          if {"qa", "release"} <= features else "QA merge is disabled."),
     ]
     handoff = " ".join(filter(None, [*routing, *checks, guard]))
+    if ad_hoc:
+        handoff = AD_HOC_GUIDANCE
     return {
         **dict.fromkeys(("department-delegation", "normal-work", "swarm", "slice-operations", CLOSE), handoff),
-        "verification-evidence": " ".join(filter(None, [*checks, guard])),
+        "verification-evidence": AD_HOC_GUIDANCE if ad_hoc else " ".join(filter(None, [*checks, guard])),
         "pause-resume": "Checkpoint scope, holds, owners, changes, evidence and blockers. Verify resume authority "
                         "and actual worktree and worker state. Preserve unsaved work. " + guard,
         "context-efficiency": "Retrieve mandatory rules and dependencies. Check sources and reuse valid evidence. " + guard,
@@ -179,9 +194,12 @@ class Index:
     def __init__(self, db, *, role=None, task="", operation="", features=None):
         self.db = db
         self.features = frozenset(preferences.FEATURES) if features is None else features
+        self.ad_hoc = normalized(operation) == "ad hoc"
+        if self.ad_hoc:
+            self.features = self.features - policy.AD_HOC_DELIVERY_FEATURES
         self.search_enabled = {"knowledge", "context"} <= self.features
         self.disabled = {key for key, feature in SKILL_FEATURES.items() if feature not in self.features}
-        procedures = mode_procedures(self.features)
+        procedures = mode_procedures(self.features, ad_hoc=self.ad_hoc)
         self.summaries = {}
         self.excluded = set()
         self.documents = {
@@ -403,7 +421,7 @@ def use_vectors(db, task):
         # Standing rules and routed procedures may never enter optional search.
         row = db.execute(
             "SELECT c.text FROM chunks c JOIN documents d ON c.document_id=d.id "
-            "WHERE c.id=? AND d.path NOT LIKE '.agents/skills/%' "
+            "WHERE c.id=? AND d.path NOT LIKE '.agents/skills/%' AND d.path NOT LIKE '.codex/skills/%' "
             "AND NOT EXISTS (SELECT 1 FROM rules r WHERE r.document_id=d.id)", (chunk_id,)
         ).fetchone()
         if row:
@@ -482,13 +500,17 @@ def compile_context(db, task, role, budget=None, operation="", vector_ids=(), li
 
     add(mandatory_chunks, mandatory=True)
     mandatory_ids = sorted({index.documents[doc]["key"] for doc in mandatory_docs})
+    if index.ad_hoc:
+        passages.append(ad_hoc_passage())
+        mandatory_ids.append("runtime:ad-hoc")
+        total += estimate(AD_HOC_GUIDANCE)
     # Deterministically applicable optional rules have priority over search.
     applicable_rules = index.matching_rules(role, task, operation)
     # Installed procedures are routed by operation, explicit dependency or
     # name. Body text mentioning a common symptom is not an activation signal.
     request = " " + normalized(task + " " + operation) + " "
     unrouted = {doc for doc, row in index.documents.items()
-                if row["path"].startswith(".agents/skills/")
+                if row["path"].startswith((".agents/skills/", ".codex/skills/"))
                 and f" {normalized(row['key'])} " not in request}
     excluded = index.inactive | mandatory_docs | unrouted | index.excluded
     for row in applicable_rules:
@@ -523,6 +545,11 @@ def compile_context(db, task, role, budget=None, operation="", vector_ids=(), li
     return result
 
 
+def ad_hoc_passage():
+    return {"path": "runtime:ad-hoc", "mandatory": True,
+            "revision": hashlib.sha256(AD_HOC_GUIDANCE.encode()).hexdigest(), "text": AD_HOC_GUIDANCE}
+
+
 def rules(db, role, operation, features=None):
     index = Index(db, role=role, operation=operation, features=features)
     missing = set()
@@ -534,11 +561,12 @@ def rules(db, role, operation, features=None):
             optional.update(index.optional_group(row["document_id"]))
     optional -= mandatory
     return {
-        "mandatoryIds": sorted(index.documents[doc]["key"] for doc in mandatory),
+        "mandatoryIds": sorted(index.documents[doc]["key"] for doc in mandatory) + (["runtime:ad-hoc"] if index.ad_hoc else []),
         "missingMandatoryIds": sorted(missing),
         "rules": [row["id"] for row in applicable],
         "passages": [index.passage(chunk, True) for chunk in index.chunks(mandatory)]
-                    + [index.passage(chunk, False) for chunk in index.chunks(optional)],
+                    + [index.passage(chunk, False) for chunk in index.chunks(optional)]
+                    + ([ad_hoc_passage()] if index.ad_hoc else []),
     }
 
 

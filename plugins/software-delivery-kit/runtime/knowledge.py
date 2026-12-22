@@ -204,7 +204,7 @@ def discover(root, directory):
     return {"candidates": sorted(candidates), "bytes": total, "excluded": skipped, "limits": limits}
 
 
-def build_index(root, paths, *, refresh=False):
+def build_index(root, paths, *, refresh=False, replace=False):
     base = root_path(root)
     if not 1 <= len(paths) <= MAX_FILES:
         raise ValueError(f"Supply between 1 and {MAX_FILES} approved files.")
@@ -212,7 +212,7 @@ def build_index(root, paths, *, refresh=False):
     try:
         old = read_index(state)
     except ValueError:
-        if not refresh:
+        if not (refresh and replace):
             raise
         # Replacement is allowed only for a regular, unlinked local cache.
         cache = checked_path(state, "knowledge.json")
@@ -220,7 +220,7 @@ def build_index(root, paths, *, refresh=False):
             raise
         old = {}
     limits = index_limits(base)
-    current = {}
+    current = dict(old) if refresh and not replace else {}
     reused = total = 0
     for candidate in paths:
         checked = source_path(base, candidate)
@@ -238,6 +238,15 @@ def build_index(root, paths, *, refresh=False):
         if source_identity(checked, checked.lstat()) != stamp:
             raise ValueError("Knowledge source changed during indexing.")
         current[path] = {"digest": fingerprint(contents), "text": contents, "stamp": stamp}
+    # Check the full retained corpus before committing a partial refresh.
+    total = 0
+    for entry in current.values():
+        size = len(entry["text"].encode("utf-8"))
+        stamp = entry.get("stamp")
+        if isinstance(stamp, list) and stamp and type(stamp[0]) is int:
+            size = max(size, stamp[0])
+        total += size
+        check_budget(limits, len(current), size, total)
     if reused != len(paths) or old.keys() != current.keys():
         atomic_json(checked_path(state, "knowledge.json"), current)
     return {"indexed": len(current), "reused": reused, "removed": len(old.keys() - current.keys())}
@@ -565,7 +574,9 @@ def run(root, args):
         command = commands.add_parser(name)
         command.add_argument("paths", nargs="+")
         if name == "index":
-            command.add_argument("--refresh", action="store_true", help="ignore cached file metadata")
+            command.add_argument("--refresh", action="store_true", help="reread listed paths and retain other entries")
+            command.add_argument("--replace", action="store_true",
+                                 help="with --refresh, replace the complete reviewed list")
     commands.add_parser("status")
     commands.add_parser("discover").add_argument("directory")
     diagnostic = commands.add_parser("diagnose")
@@ -594,7 +605,7 @@ def run(root, args):
                      getattr(options, "query", None), getattr(options, "method", "local"))
         return 0
     if options.command == "index":
-        result = build_index(root, options.paths, refresh=options.refresh)
+        result = build_index(root, options.paths, refresh=options.refresh, replace=options.replace)
     elif options.command == "discover":
         result = discover(root, options.directory)
     elif options.command == "impact":

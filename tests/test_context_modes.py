@@ -61,6 +61,27 @@ class ModeContextTests(unittest.TestCase):
             self.configure("custom", features=["context"])
             self.assertNotIn(skill, context.query(self.root, "get_context", args, readonly=False)["mandatoryIds"])
 
+    def test_ad_hoc_context_keeps_project_rules_and_omits_delivery_routes(self):
+        self.configure("full-studio")
+        (self.directory / "policy.json").write_text(json.dumps({"regression": "milestone", "evidence": "fresh"}))
+        args = dict(self.args, role="coordinator", operation="ad-hoc", task="verify documentation")
+        result = context.query(self.root, "get_context", args, readonly=False)
+        self.assertIn("runtime:ad-hoc", result["mandatoryIds"])
+        self.assertIn("contract", result["mandatoryIds"])
+        self.assertNotIn("slice-planning", result["mandatoryIds"])
+        self.assertIn("Coordinator may execute directly", str(result))
+        self.assertIn("Owner approval required", str(result))
+        self.assertNotIn("Run remaining full regression", str(result))
+        self.assertNotIn("Require current-target evidence", str(result))
+        rules = context.query(self.root, "get_rules", {"role": "coordinator", "operation": "ad-hoc"})
+        self.assertIn("runtime:ad-hoc", rules["mandatoryIds"])
+        with self.assertRaisesRegex(ValueError, "tracked scope"):
+            context.query(self.root, "get_context", dict(args, scope="COR-1"))
+        target = self.root / ".agents/skills/verification-evidence/SKILL.md"
+        target.write_text("Owner requires additional approval.", encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "reconcile local edits"):
+            context.query(self.root, "get_context", args, readonly=False)
+
     def test_mode_change_invalidates_cache_for_mcp(self):
         original = context.query(self.root, "get_context", self.args, readonly=False)
         self.assertIn("slice-planning", original["mandatoryIds"])

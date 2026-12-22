@@ -6,6 +6,9 @@ import re
 import sqlite3
 import stat
 from collections import defaultdict, deque
+from pathlib import Path
+
+from preferences import skill_mirror_target
 
 from knowledge import MAX_BYTES, MAX_FILES, check_budget, index_limits, checked_path, fingerprint, root_path, source_exclusion, source_identity
 from storage import prepare_state_directory, state_directory
@@ -104,13 +107,25 @@ def connect(root, readonly=False):
 
 
 def approved_path(base, candidate):
+    relative = Path(candidate)
+    parts = relative.parts
+    if len(parts) == 4 and parts[:2] == (".agents", "skills") and parts[-1] == "SKILL.md" and ".." not in parts:
+        parent = checked_path(base, Path(*parts[:2]))
+        try:
+            mirror = skill_mirror_target(base, parent / parts[2])
+        except FileNotFoundError:
+            mirror = None
+        if mirror is not None:
+            candidate = mirror.relative_to(base) / parts[-1]
     path = checked_path(base, candidate)
     relative = path.relative_to(base)
     parts = relative.parts
     if (parts[:2] == (".delivery-kit", "adopted") and len(parts) == 3
             and re.fullmatch(r"[0-9a-f]{64}\.txt", parts[2])):
         return path
-    if parts[:2] == (".agents", "skills") and len(parts) >= 4 and path.suffix.casefold() == ".md":
+    agents_doc = parts[:2] == (".agents", "skills") and len(parts) >= 4 and path.suffix.casefold() == ".md"
+    codex_skill = len(parts) == 4 and parts[:2] == (".codex", "skills") and parts[-1] == "SKILL.md"
+    if agents_doc or codex_skill:
         # The explicit documentation exception does not waive the remaining source filters.
         scope = relative.__class__(*parts[2:])
     else:
@@ -238,7 +253,7 @@ def document_metadata(relative, text):
     kernel = relative in {"AGENTS.override.md", "AGENTS.md", "AGENTS.software-delivery-kit.md"}
     meta, body_start = frontmatter(text) if relative.lower().endswith(".md") and not kernel else ({}, 0)
     parts = relative.split("/")
-    inferred_skill = len(parts) == 4 and parts[:2] == [".agents", "skills"] and parts[-1] == "SKILL.md"
+    inferred_skill = len(parts) == 4 and parts[:2] in ([".agents", "skills"], [".codex", "skills"]) and parts[-1] == "SKILL.md"
     kind = meta.get("type", meta.get("kind", ""))
     if kernel:
         kind = "rule"

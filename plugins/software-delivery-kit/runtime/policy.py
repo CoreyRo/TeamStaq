@@ -8,6 +8,7 @@ from pathlib import Path
 from instructions import read
 from storage import prepare_state_directory, state_directory
 
+AD_HOC_DELIVERY_FEATURES = frozenset({"planning", "pm", "kanban", "qa", "release"})
 LIMITS = {"normal_workers": 10, "swarm_workers": 30}
 CHOICES = {"regression": ("slice", "milestone"), "evidence": ("fresh",),
            "communications": ("concise", "detailed")}
@@ -126,8 +127,8 @@ def guidance(root, role, operation):
         for key in LIMITS:
             if key in values:
                 parts.append(f"{key.split('_')[0]} cap {values[key]} across all specialists.")
-    if lead or role in ("qa", "quality-assurance") or op in (
-            "verify", "verification", "regression", "closure", "merge", "qa handoff", "handoff"):
+    if op.replace("-", " ").replace("_", " ") != "ad hoc" and (lead or role in ("qa", "quality-assurance") or op in (
+            "verify", "verification", "regression", "closure", "merge", "qa handoff", "handoff")):
         if "regression" in values:
             parts.append(f"Run remaining full regression at {values['regression']} completion.")
         if "evidence" in values:

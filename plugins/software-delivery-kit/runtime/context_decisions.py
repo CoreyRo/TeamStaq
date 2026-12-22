@@ -12,9 +12,9 @@ import workflow
 # Changes to the source or its chunking need a fresh review of the corresponding brief.
 PINS = {
     "department-delegation": (
-        "d9b182fc17ae0e01b17003a37e8a97a0169eaa5d5881110f25ca5385b5b39c7d",
-        "0f2ff9327ccc8a8f033f45ec4608bfd6360cf115cdc37b3be71e6eb5013773a0",
-        "77043fbda7c8e3dae3d95a32959a91db88362031c4723dd00824a1c0d133c91a", 6, 22),
+        "1c1f997a94bc5f522145add0669597dc1e2a0330723c3d222b2c2f8001c60a18",
+        "b00e81e7b55af5449863d9b7163ec619315a04762247e032d7244af7f1618efd",
+        "940a09d860faf53251468b4f13731766c2559743f72caea612ece0824ec9232c", 6, 24),
     "verification-evidence": (
         "14b680c14c56ab33d659aa2c8a90608ec79e7346d841d452b626870b7d8151d0",
         "26cae06719a459f882ab73c817901bc245ccfefc6c0ae440ff42aa50672aa273",
@@ -52,7 +52,8 @@ BRIEFS = {
         "off. Follow the full closure reference. Stop on gaps, changed head, missing authority or unmet gates."),
 }
 COMMON = (
-    " Honor scope, holds, preferences and exclusive claims. Workers never delegate. PM never tests. "
+    " Honor scope, holds, preferences and exclusive claims. Retain delivery gates for direct execution. "
+    "Workers never delegate. PM never tests. "
     "Blockers need owner, next action and exit criteria. Before inputs change, one owner records criterion IDs, "
     "expected/actual, failures, skips, gaps, revision, source hashes (include generated/untracked), fixtures, "
     "locks, resolved dependencies, settings, tools, platform, hardware, command, report and artifact. "

@@ -1,6 +1,7 @@
 import argparse
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -85,6 +86,43 @@ class ContinuityTests(unittest.TestCase):
             self.assertNotEqual(current, previous)
         (self.root / "README.md").write_text("unrelated")
         self.assertEqual(previous, continuity.revision(self.root))
+
+    @unittest.skipUnless(os.name == "nt", "Windows skill junction")
+    def test_skill_mirror_refresh_and_link_validation(self):
+        from _winapi import CreateJunction
+        skills = self.root / ".agents" / "skills"
+        skills.mkdir(parents=True)
+        mirror = skills / "qa"
+        canonical = self.root / ".codex" / "skills" / "qa"
+        canonical.mkdir(parents=True)
+        source = canonical / "SKILL.md"
+        source.write_text("one")
+        CreateJunction(str(canonical), str(mirror))
+        revision = self.adopt()["revision"]
+        self.ack("main", revision)
+        source.write_text("two")
+        update, = self.cli("status")["updates"]
+        self.assertEqual(update["changed"], [".codex/skills/qa/SKILL.md"])
+
+        other = self.root / "other"
+        other.mkdir()
+        nested = canonical / "nested"
+        CreateJunction(str(other), str(nested))
+        with self.assertRaisesRegex(ValueError, "Linked path"):
+            continuity.revision(self.root)
+        nested.rmdir()
+        mirror.rmdir()
+        CreateJunction(str(other), str(mirror))
+        with self.assertRaisesRegex(ValueError, "Linked path"):
+            continuity.revision(self.root)
+
+        mirror.rmdir()
+        source.unlink()
+        canonical.rmdir()
+        CreateJunction(str(other), str(canonical))
+        CreateJunction(str(canonical), str(mirror))
+        with self.assertRaisesRegex(ValueError, "Linked path"):
+            continuity.revision(self.root)
 
     def test_reactivation_drops_old_receipt(self):
         rev = self.adopt()["revision"]

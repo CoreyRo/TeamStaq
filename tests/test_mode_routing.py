@@ -58,6 +58,34 @@ class ModeRoutingTests(unittest.TestCase):
         self.assertEqual(self.cli("intake", "research")["skills"], [])
         self.assertEqual(self.cli("intake", "docs")["executor"], "local")
 
+    def test_ad_hoc_intake_keeps_holds_and_skips_delivery_routing(self):
+        self.configure(mode="full-studio", tracker="linear")
+        before = storage.read_state(self.root)
+        before["coordination"] = {"checkpoints": {"COR-1": {"holds": ["wait"]}}}
+        (self.root / ".delivery-kit/state.json").write_text(json.dumps(before), encoding="utf8")
+        result = self.cli("intake", "research", "admin", "--ad-hoc")
+        self.assertTrue(result["ready"])
+        self.assertEqual(result["executor"], "local")
+        self.assertEqual(result["assignment"], "ad-hoc")
+        self.assertEqual(result["intake"], "owner")
+        self.assertNotIn("tracker", result)
+        self.assertNotIn("department-delegation", result["skills"])
+        self.assertEqual(result["heldScopes"], ["COR-1"])
+        self.assertEqual(storage.read_state(self.root), before)
+        for flags in (["--card", "COR-1"], ["--verified"]):
+            self.cli("intake", "docs", "--ad-hoc", *flags, error="Ad-hoc intake cannot")
+
+    def test_direct_tracked_intake_retains_delivery_gate(self):
+        self.configure(mode="full-studio", tracker="linear")
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(kit.main(["--root", str(self.root), "intake", "mechanical", "--direct"]), 2)
+        self.assertFalse(json.loads(out.getvalue())["ready"])
+        result = self.cli("intake", "mechanical", "--direct", "--card", "COR-1", "--verified")
+        self.assertEqual(result["executor"], "local")
+        self.assertEqual(result["intake"], "pm")
+        self.assertEqual(result["tracker"], "linear")
+        self.cli("intake", "research", "docs", "--direct", error="one routine output")
+
     def test_live_card_gate_and_tracker_switch(self):
         self.configure(mode="full-studio", tracker="linear")
         for flags in ([], ["--card", "COR-1"]):
